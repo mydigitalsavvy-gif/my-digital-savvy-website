@@ -1,7 +1,19 @@
 {
-  "generated": "2026-10-02T07:22:57.290Z",
-  "source": "https://mydigitalsavvy.com/wp-json",
+  "generated": "2026-11-12T12:13:07.688Z",
+  "source": "https://cms.mydigitalsavvy.com/wp-json",
   "status": "NOT IMPORTED — drafts only, requires approval",
+  "builds": [
+    {
+      "generated": "2026-11-12T11:36:47.101Z",
+      "source": "https://cms.mydigitalsavvy.com/wp-json",
+      "kinds": "service"
+    },
+    {
+      "generated": "2026-11-12T12:13:07.688Z",
+      "source": "https://cms.mydigitalsavvy.com/wp-json",
+      "kinds": "service"
+    }
+  ],
   "pages": [
     {
       "slug": "seo-agency-in-nagpur",
@@ -14,7 +26,13 @@
       "faqs": 0,
       "images": 2,
       "benefits": 0,
-      "gaps": 4,
+      "entry_deliverables": 8,
+      "entry_process_steps": 6,
+      "entry_faqs": 5,
+      "entry_tools": 5,
+      "entry_tool_logos": 0,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 9
     },
     {
@@ -28,7 +46,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 6,
-      "gaps": 3,
+      "entry_deliverables": 8,
+      "entry_process_steps": 4,
+      "entry_faqs": 5,
+      "entry_tools": 6,
+      "entry_tool_logos": 6,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 11
     },
     {
@@ -42,7 +66,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 3,
-      "gaps": 3,
+      "entry_deliverables": 8,
+      "entry_process_steps": 4,
+      "entry_faqs": 5,
+      "entry_tools": 3,
+      "entry_tool_logos": 3,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 11
     },
     {
@@ -56,7 +86,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 6,
-      "gaps": 4,
+      "entry_deliverables": 7,
+      "entry_process_steps": 6,
+      "entry_faqs": 5,
+      "entry_tools": 6,
+      "entry_tool_logos": 6,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 10
     },
     {
@@ -70,7 +106,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 3,
-      "gaps": 3,
+      "entry_deliverables": 8,
+      "entry_process_steps": 5,
+      "entry_faqs": 5,
+      "entry_tools": 3,
+      "entry_tool_logos": 3,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 10
     },
     {
@@ -84,7 +126,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 4,
-      "gaps": 3,
+      "entry_deliverables": 9,
+      "entry_process_steps": 5,
+      "entry_faqs": 5,
+      "entry_tools": 4,
+      "entry_tool_logos": 4,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 10
     },
     {
@@ -98,7 +146,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 6,
-      "gaps": 3,
+      "entry_deliverables": 8,
+      "entry_process_steps": 4,
+      "entry_faqs": 5,
+      "entry_tools": 6,
+      "entry_tool_logos": 6,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 10
     },
     {
@@ -112,7 +166,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 8,
-      "gaps": 3,
+      "entry_deliverables": 8,
+      "entry_process_steps": 6,
+      "entry_faqs": 5,
+      "entry_tools": 8,
+      "entry_tool_logos": 8,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 11
     },
     {
@@ -126,7 +186,13 @@
       "faqs": 0,
       "images": 1,
       "benefits": 0,
-      "gaps": 4,
+      "entry_deliverables": 7,
+      "entry_process_steps": 5,
+      "entry_faqs": 5,
+      "entry_tools": 4,
+      "entry_tool_logos": 0,
+      "entry_related": 3,
+      "gaps": 2,
       "dropped": 11
     },
     {

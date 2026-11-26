@@ -95,16 +95,34 @@ add_action( 'acf/init', function () {
 	};
 
 	$group( 'service', 'Service', 'service', array_merge( $path_fields( 'service' ), array(
-		$f( 'catalogue_slug', 'select', array( 'label' => 'Homepage service panel', 'choices' => array( '' => '— none —', 'social-media-marketing' => '01 Social Media Marketing', 'social-media-management' => '02 Social Media Management', 'search-engine-optimization' => '03 SEO', 'search-engine-marketing' => '04 SEM', 'graphic-designing' => '05 Graphic Designing', 'video-editing' => '06 Video Editing', 'youtube-management' => '07 YouTube Management', 'website-development' => '08 Website Development', 'local-seo-gmb-optimization' => '09 Local SEO & GMB' ) ) ),
-		$f( 'hero', 'group', array( 'sub_fields' => array( $sub( 'hero', 'headline', 'text', array( 'instructions' => 'Becomes the page H1. Keep the ranking keyword.' ) ), $sub( 'hero', 'intro', 'textarea' ), $sub( 'hero', 'image', 'image', array( 'return_format' => 'array' ) ) ) ) ),
+		// Numbers follow the homepage catalogue order (frontend/content/home.ts).
+		$f( 'catalogue_slug', 'select', array( 'label' => 'Homepage service panel', 'instructions' => 'Which of the nine services this page is. Also makes /services/<slug>/ redirect here.', 'choices' => array( '' => '(none)', 'local-seo-gmb-optimization' => '01 Local SEO & GMB Optimization', 'social-media-management' => '02 Social Media Management', 'social-media-marketing' => '03 Social Media Marketing', 'search-engine-optimization' => '04 Search Engine Optimization', 'search-engine-marketing' => '05 Search Engine Marketing', 'graphic-designing' => '06 Graphic Designing', 'website-development' => '07 Website Development', 'video-editing' => '08 Video Editing', 'youtube-management' => '09 YouTube Management' ) ) ),
+		// The page H1 has two lines: the service name, then the headline.
+		$f( 'hero', 'group', array( 'sub_fields' => array( $sub( 'hero', 'title', 'text', array( 'label' => 'Service name shown in the H1', 'instructions' => 'Optional. Empty = the post title (the approved service name). Changing the post title or this field does not change the URL or the Yoast SEO title.' ) ), $sub( 'hero', 'headline', 'text', array( 'instructions' => 'Second line of the page H1, under the service name.' ) ), $sub( 'hero', 'intro', 'textarea' ), $sub( 'hero', 'image', 'image', array( 'return_format' => 'array' ) ) ) ) ),
 		$f( 'short_description', 'textarea', array( 'instructions' => 'Also replaces this service\'s lede on the homepage panel.' ) ),
-		$f( 'long_description', 'wysiwyg' ),
-		$f( 'benefits', 'repeater', array( 'sub_fields' => array( $sub( 'benefits', 'title', 'text' ), $sub( 'benefits', 'body', 'textarea' ), $sub( 'benefits', 'image', 'image', array( 'return_format' => 'array' ) ) ) ) ),
-		$f( 'process', 'repeater', array( 'sub_fields' => array( $sub( 'process', 'title', 'text' ), $sub( 'process', 'body', 'wysiwyg' ) ) ) ),
+		$f( 'overview_heading', 'text', array( 'label' => 'Full overview: heading', 'instructions' => 'Heading inside the "Read the full overview" panel. Empty = "More about <service name>".' ) ),
+		$f( 'long_description', 'wysiwyg', array( 'label' => 'Full overview: text' ) ),
+		$f( 'benefits', 'repeater', array( 'label' => "What's included (deliverables)", 'sub_fields' => array( $sub( 'benefits', 'title', 'text' ), $sub( 'benefits', 'body', 'textarea' ), $sub( 'benefits', 'image', 'image', array( 'return_format' => 'array' ) ) ) ) ),
+		$f( 'process', 'repeater', array( 'sub_fields' => array( $sub( 'process', 'title', 'text' ), $sub( 'process', 'body', 'wysiwyg' ), $sub( 'process', 'when', 'text', array( 'label' => 'Timing tag', 'instructions' => 'Optional, e.g. "Start", "Monthly". Never a promised date.' ) ), $sub( 'process', 'you', 'text', array( 'label' => "Client's part", 'instructions' => 'Optional. Shown on stage-by-stage (pipeline) processes.' ) ) ) ) ),
 		$faqs( 'service' ),
 		$rel( 'related_case_studies', 'case_study' ),
 		$rel( 'industries', 'industry' ),
-		$f( 'cta', 'group', array( 'sub_fields' => array( $sub( 'cta', 'label', 'text' ), $sub( 'cta', 'url', 'text', array( 'default_value' => '#contact' ) ) ) ) ),
+		$f( 'cta', 'group', array( 'label' => 'Closing call to action', 'sub_fields' => array( $sub( 'cta', 'label', 'text', array( 'instructions' => 'Button text. Empty = "Book a free audit".' ) ), $sub( 'cta', 'url', 'text', array( 'default_value' => '#contact', 'instructions' => 'Keep #contact to open the Book a Free Audit popup.' ) ), $sub( 'cta', 'heading', 'text' ), $sub( 'cta', 'body', 'textarea' ) ) ) ),
+		// Service landing sections. Any field left empty falls back to the
+		// reviewed copy in frontend/content/services.ts.
+		$f( 'challenge_heading', 'text', array( 'label' => 'Business challenge: heading' ) ),
+		// Explicit key: case_study also has a 'challenge' field, and ACF field keys must be unique.
+		$f( 'challenge', 'wysiwyg', array( 'key' => 'field_mds_service_challenge', 'label' => 'Business challenge: text', 'instructions' => 'The problem this service solves, in two short paragraphs.' ) ),
+		$f( 'challenge_signs', 'repeater', array( 'label' => 'Business challenge: signs you need this', 'sub_fields' => array( $sub( 'challenge_signs', 'sign', 'text' ) ) ) ),
+		$f( 'approach', 'group', array( 'label' => 'How it works', 'sub_fields' => array( $sub( 'approach', 'heading', 'text' ), $sub( 'approach', 'intro', 'textarea' ), $sub( 'approach', 'pillars', 'repeater', array( 'sub_fields' => array( $sub( 'approach_pillars', 'title', 'text' ), $sub( 'approach_pillars', 'body', 'textarea' ) ) ) ) ) ) ),
+		$f( 'audience', 'repeater', array( 'label' => "Who it's for", 'sub_fields' => array( $sub( 'audience', 'title', 'text' ), $sub( 'audience', 'body', 'textarea' ) ) ) ),
+		$f( 'process_heading', 'text', array( 'label' => 'Process: heading' ) ),
+		$f( 'process_intro', 'textarea', array( 'label' => 'Process: introduction' ) ),
+		$f( 'process_shape', 'select', array( 'label' => 'Process: diagram', 'choices' => array( '' => '(use the default for this service)', 'sequence' => 'Setup, then upkeep (timeline)', 'cycle' => 'Repeats every month (loop)', 'sprint' => 'Set up once, then test and adjust', 'pipeline' => 'Stage by stage, with the client\'s part' ) ) ),
+		$f( 'process_note', 'text', array( 'label' => 'Process: note under the diagram' ) ),
+		$f( 'tools', 'repeater', array( 'label' => 'Tools we work with', 'sub_fields' => array( $sub( 'tools', 'name', 'text' ), $sub( 'tools', 'logo', 'image', array( 'return_format' => 'array', 'instructions' => 'Optional. Existing media library logo.' ) ) ) ) ),
+		// A repeater (not a relationship) so each pairing keeps its own reason and order.
+		$f( 'related_services', 'repeater', array( 'label' => 'Related services', 'instructions' => 'Two or three services that genuinely pair with this one, in display order.', 'max' => 3, 'sub_fields' => array( $sub( 'related_services', 'service', 'post_object', array( 'post_type' => array( 'service' ), 'return_format' => 'id', 'allow_null' => 0 ) ), $sub( 'related_services', 'reason', 'textarea', array( 'rows' => 2, 'instructions' => 'One sentence on why these two pair. Empty = the service\'s menu description.' ) ) ) ) ),
 	) ) );
 
 	$group( 'location', 'Location page', 'location_page', array_merge( $path_fields( 'location' ), array(
