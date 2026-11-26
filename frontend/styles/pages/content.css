@@ -278,6 +278,7 @@
   cursor: pointer;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 20px;
   padding: 22px 0;
   font-family:
@@ -287,8 +288,12 @@
     BlinkMacSystemFont,
     sans-serif;
   font-weight: 600;
-  font-size: clamp(15px, 1.5vw, 18px);
+  font-size: clamp(15.5px, 1.4vw, 18.5px);
   color: var(--ink);
+  transition: color 0.2s ease;
+}
+.cx-faq summary:hover {
+  color: var(--dot);
 }
 .cx-faq summary::-webkit-details-marker {
   display: none;
@@ -296,6 +301,8 @@
 .cx-faq summary::after {
   content: "+";
   color: var(--dot);
+  font-size: 22px;
+  line-height: 1;
   font-weight: 400;
   transition: transform 0.25s var(--ease-out);
 }
@@ -306,31 +313,72 @@
   padding-bottom: 24px;
 }
 
-/* ── post lists / archives ──────────────────────────────────────── */
-.cx-posts {
-  list-style: none;
-  border-top: 1px solid var(--rule);
+/* ── post lists / archives (blog index, category, tag, author) ───────
+   A lead feature (page 1 of the blog index), then a card grid. Every card
+   is one link: the title's ::after is stretched over the card, and the
+   category link sits above it. Featured images are shown whole in a 3:2
+   frame (contain): they're text-heavy graphics in mixed shapes. */
+.cx-archive-meta {
+  margin-top: -8px;
 }
-.cx-post {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: clamp(20px, 4vw, 48px);
-  align-items: start;
-  padding: clamp(24px, 3vw, 36px) 0;
-  border-bottom: 1px solid var(--rule);
+.cx-archive {
+  padding-top: clamp(40px, 6vw, 80px);
 }
-.cx-post-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 12px;
+
+/* ── blog archives (blog index, category, tag, author) ─────────────────
+   The blog archive keeps the padded grid up to --blog-max and centres it. */
+.cx-blog {
+  --blog-max: 1320px;
 }
-.cx-post-meta .label + .label::before {
-  content: "·";
-  margin-right: 14px;
-  color: var(--rule);
+.cx-blog:not(.cx-blog-post) > .cx-hero,
+.cx-blog:not(.cx-blog-post) > .cx-archive {
+  padding-left: max(var(--pad), calc((100% - var(--blog-max)) / 2));
+  padding-right: max(var(--pad), calc((100% - var(--blog-max)) / 2));
 }
-.cx-post h2 {
+
+/* ── BLOG POST FULL-WIDTH EDITORIAL LAYOUT ─────────────────────────
+   Articles occupy 94–96% of the viewport up to 1560px on wide screens,
+   delivering a premium, full-width agency editorial experience with
+   disciplined typography, balanced whitespace, and substantial 2-column
+   image/text compositions. */
+.cx-blog-post {
+  --blog-max: 1560px;
+  --blog-pad: clamp(20px, 3.5vw, 48px);
+}
+
+.cx-blog-post .cx-post-hero,
+.cx-blog-post .cx-post-body {
+  width: 95vw;
+  max-width: var(--blog-max);
+  margin-inline: auto;
+  padding-left: var(--blog-pad);
+  padding-right: var(--blog-pad);
+}
+
+/* ── post hero ───────────────────────────────────────────────────── */
+.cx-blog-post .cx-post-hero {
+  padding-top: clamp(36px, 5vw, 64px);
+  padding-bottom: clamp(32px, 4.5vw, 56px);
+}
+.cx-blog-post .cx-post-hero .cx-crumbs {
+  margin-bottom: clamp(14px, 2vh, 20px);
+}
+.cx-blog-post .cx-post-hero .eyebrow {
+  margin-bottom: clamp(14px, 2vh, 20px);
+}
+.cx-post-cat-link {
+  color: var(--dot);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.cx-post-cat-link:hover {
+  color: var(--ink);
+}
+.cx-post-meta-sep {
+  color: var(--ash);
+}
+.cx-blog-post .cx-post-hero h1,
+.cx-blog-post .cx-post-title {
   font-family:
     var(--font-inter),
     "Inter",
@@ -339,55 +387,704 @@
     sans-serif;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
-  font-size: clamp(1.25rem, 2.6vw, 2rem);
-  line-height: 1.05;
-  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.2rem, 4.8vw, 4.2rem);
+  line-height: 1.0;
+  max-width: 26ch;
+  margin-bottom: clamp(18px, 2.5vw, 28px);
+  text-wrap: balance;
 }
-.cx-post h2 a {
-  transition: color 0.2s;
-}
-.cx-post:hover h2 a {
-  color: var(--accent);
-}
-.cx-post p {
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--ash);
-  max-width: 64ch;
-}
-.cx-post-thumb {
-  display: block;
+.cx-blog-post .cx-post-hero-image,
+.cx-post-hero > .cx-hero-image {
+  --hero-max-w: 1000px;
+  max-width: min(100%, var(--hero-max-w), var(--hero-img-w, var(--hero-max-w)));
+  width: 100%;
+  margin-top: clamp(22px, 3vw, 36px);
+  margin-inline: auto;
   border: 1px solid var(--rule);
+  border-radius: 12px;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  position: relative;
+  background: var(--paper-hi);
 }
-.cx-post-thumb img {
-  object-fit: cover;
-  transition: transform 0.4s var(--ease-out);
+.cx-post-hero > .cx-hero-image img,
+.cx-blog-post .cx-post-hero-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
-.cx-post:hover .cx-post-thumb img {
-  transform: scale(1.03);
+
+/* ── post body ───────────────────────────────────────────────────── */
+.cx-blog-post .cx-post-body {
+  container-type: inline-size;
+  padding-top: clamp(48px, 6vw, 84px);
+  padding-bottom: clamp(64px, 8vw, 112px);
 }
-@media (max-width: 700px) {
-  .cx-post {
-    grid-template-columns: 1fr;
+.cx-blog-post .cx-post-body > .cx-body {
+  max-width: 100%;
+  width: 100%;
+}
+.cx-post-body .cx-lede {
+  font-size: clamp(18px, 1.5vw, 21.5px);
+  line-height: 1.65;
+  color: var(--ink);
+  max-width: 880px;
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+/* section headings: strong agency hierarchy, clear space above, tight to text below */
+.cx-post-body .cx-body > h2 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+  line-height: 1.12;
+  color: var(--ink);
+  max-width: 1100px;
+  margin-top: clamp(44px, 5.5vw, 68px);
+  margin-bottom: clamp(16px, 2vw, 24px);
+  text-wrap: balance;
+  break-after: avoid;
+}
+.cx-post-body .cx-body > h3 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  line-height: 1.25;
+  color: var(--ink);
+  max-width: 900px;
+  margin-top: clamp(32px, 4vw, 48px);
+  margin-bottom: clamp(12px, 1.5vw, 16px);
+  text-wrap: balance;
+  break-after: avoid;
+}
+.cx-post-body .cx-body > h4 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: var(--dot);
+  max-width: 800px;
+  margin-top: 28px;
+  margin-bottom: 10px;
+  break-after: avoid;
+}
+.cx-post-body :is(.cx-body, .cx-media-text) > :is(h2, h3, h4) + * {
+  margin-top: 0;
+}
+.cx-post-body .cx-body > :first-child {
+  margin-top: 0;
+}
+
+/* direct paragraphs and lists: controlled reading line length */
+.cx-post-body .cx-body > p {
+  max-width: 76ch;
+  font-size: clamp(15.5px, 1.2vw, 17.5px);
+  line-height: 1.75;
+  color: var(--ash);
+}
+.cx-post-body .cx-body > p + p {
+  margin-top: 1.2em;
+}
+.cx-post-body .cx-body > :is(ul, ol) {
+  max-width: 76ch;
+  font-size: clamp(15.5px, 1.2vw, 17.5px);
+  line-height: 1.7;
+  color: var(--ash);
+  padding-left: 1.4em;
+}
+.cx-post-body .cx-body li + li {
+  margin-top: 0.5em;
+}
+.cx-post-body .cx-body li::marker {
+  color: var(--dot);
+}
+.cx-post-body .cx-body > blockquote {
+  max-width: 960px;
+  border-left: 3px solid var(--dot);
+  padding: 12px 0 12px clamp(24px, 3vw, 36px);
+  margin: clamp(32px, 4vw, 52px) 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  line-height: 1.55;
+  color: var(--ink);
+  font-style: normal;
+}
+
+/* images: own resolution at most, proportional height cap, no crop */
+.cx-article-img {
+  display: block;
+  width: min(100%, var(--img-w), calc(var(--img-cap) * var(--img-r)));
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper-hi);
+  object-fit: contain;
+}
+.cx-afig,
+.cx-media-figure {
+  --img-cap: min(78vh, 720px);
+  margin: 0;
+}
+.cx-afig figcaption,
+.cx-media-figure figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ash);
+  text-align: center;
+}
+.cx-post-body .cx-body > .cx-afig {
+  width: 100%;
+  max-width: 1200px;
+  margin: clamp(36px, 4.5vw, 60px) auto;
+  --img-cap: min(80vh, 760px);
+}
+.cx-post-body .cx-body > .cx-afig + * {
+  margin-top: clamp(32px, 4vw, 52px);
+}
+
+/* image/text pairs */
+.cx-post-body .cx-body > .cx-media {
+  margin-top: clamp(36px, 4.5vw, 56px);
+}
+.cx-post-body .cx-body > :is(h2, h3, h4) + .cx-media {
+  margin-top: clamp(16px, 2vw, 24px);
+}
+.cx-post-body .cx-body > .cx-media + * {
+  margin-top: clamp(36px, 4.5vw, 56px);
+}
+.cx-post-body .cx-body > .cx-media + :is(h2, h3, h4) {
+  margin-top: clamp(44px, 5.5vw, 68px);
+}
+.cx-media-text > * + * {
+  margin-top: 1.1em;
+}
+.cx-post-body .cx-media-text > :first-child {
+  margin-top: 0;
+}
+.cx-media.is-stacked {
+  margin: clamp(32px, 4vw, 52px) 0;
+  max-width: 100%;
+}
+.cx-media.is-stacked .cx-media-text {
+  max-width: 76ch;
+}
+.cx-media.is-stacked .cx-media-figure {
+  margin-top: clamp(24px, 3vw, 36px);
+  max-width: 1080px;
+}
+@media (min-width: 861px) {
+  .cx-media.is-split {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(36px, 4.5vw, 72px);
+    align-items: start;
   }
-  .cx-post-thumb {
+  .cx-media.is-split.is-image-start {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+  .cx-media.is-split.is-image-start .cx-media-figure {
     order: -1;
+  }
+  .cx-media.is-split .cx-media-figure {
+    --img-cap: min(78vh, 720px);
+    align-self: start;
+  }
+  /* long text: the picture stays in view beside it */
+  .cx-media.is-sticky .cx-media-figure {
+    position: sticky;
+    top: calc(var(--header-h, 84px) + 32px);
+  }
+  .cx-media.is-split .cx-media-text {
+    max-width: 76ch;
+  }
+  .cx-media.is-split .cx-media-text p {
+    font-size: clamp(15.5px, 1.2vw, 17.5px);
+    line-height: 1.75;
+    color: var(--ash);
+  }
+  .cx-media.is-split .cx-media-text h2,
+  .cx-media.is-split .cx-media-text h3 {
+    margin-top: 0;
+    margin-bottom: 0.6em;
+  }
+}
+@media (max-width: 860px) {
+  .cx-media.is-split .cx-media-figure {
+    margin-top: clamp(22px, 3vw, 32px);
   }
 }
 
+/* FAQs on blog posts */
+.cx-post-faqs {
+  margin-top: clamp(48px, 6vw, 80px);
+  padding-top: clamp(32px, 4vw, 48px);
+  border-top: 1px solid var(--rule);
+}
+.cx-post-faqs .cx-faqs {
+  max-width: 1100px;
+  margin: 0;
+  border-top: none;
+}
+
+/* tables */
+.cx-post-body .cx-body > .cx-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: clamp(36px, 4.5vw, 56px) 0;
+}
+.cx-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper-hi);
+}
+.cx-table-wrap:focus-visible {
+  outline: 2px solid var(--dot);
+  outline-offset: 3px;
+}
+.cx-table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.cx-table th,
+.cx-table td {
+  padding: 16px 22px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+.cx-table thead th {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #141414;
+}
+.cx-table tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+.cx-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+/* phones: each row becomes a card (row name, then each value under its
+   column name), so every column is visible without sideways scrolling */
+@media (max-width: 640px) {
+  .cx-table-wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .cx-table,
+  .cx-table tbody,
+  .cx-table tr,
+  .cx-table td {
+    display: block;
+  }
+  .cx-table {
+    min-width: 0;
+  }
+  .cx-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cx-table tbody tr {
+    padding: 16px 18px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--paper-hi);
+  }
+  .cx-table tbody tr + tr {
+    margin-top: 12px;
+  }
+  .cx-table td {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .cx-table tbody td:first-child {
+    font-size: 16px;
+  }
+  .cx-table td + td {
+    margin-top: 12px;
+  }
+  .cx-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dot);
+  }
+}
+
+/* feature cards inside an article: separate, evenly aligned tiles spanning full width */
+.cx-post-body .cx-body > .cx-cards {
+  width: 100%;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 0;
+  background: none;
+  border: 0;
+  margin: clamp(36px, 4.5vw, 56px) 0;
+}
+.cx-post-body .cx-cards > .cx-card {
+  background: var(--paper-hi);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(22px, 2.5vw, 32px);
+  margin-top: 0;
+}
+.cx-post-body .cx-cards > li + li {
+  margin-top: 0;
+}
+
+.cx-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.cx-card-meta .label + .label::before {
+  content: "·";
+  margin-right: 12px;
+  color: var(--ash);
+}
+.cx-card-meta a {
+  position: relative;
+  z-index: 1;
+  color: var(--dot);
+  transition: color 0.2s;
+}
+.cx-card-meta a:hover {
+  color: var(--ink);
+}
+.cx-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.cx-card-link:focus-visible {
+  outline: none;
+}
+.cx-card-more {
+  margin-top: 20px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dot);
+  transition: letter-spacing 0.25s var(--ease-out);
+}
+
+/* lead feature */
+.cx-feature {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  margin-bottom: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--paper-hi);
+  transition: border-color 0.25s;
+}
+.cx-feature-media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background: var(--paper);
+  border-right: 1px solid var(--rule);
+  overflow: hidden;
+}
+.cx-feature-media img,
+.cx-card-media img {
+  object-fit: contain;
+  transition: transform 0.6s var(--ease-out);
+}
+.cx-feature-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 3.4vw, 52px);
+}
+.cx-feature-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--dot);
+}
+.cx-feature-tag::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.cx-feature-title {
+  margin-bottom: 16px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.7vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.cx-feature-summary {
+  max-width: 52ch;
+  font-size: clamp(14.5px, 1.15vw, 16px);
+  line-height: 1.7;
+  color: var(--ash);
+}
+@media (max-width: 900px) {
+  .cx-feature {
+    grid-template-columns: 1fr;
+  }
+  .cx-feature-media {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
+/* card grid: three, two or one across. A short last row (e.g. the single
+   post on the final page) is centred instead of hugging the left edge. */
+.cx-post-grid {
+  --grid-gap: clamp(16px, 2vw, 24px);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--grid-gap);
+}
+.cx-post-grid > .cx-card {
+  flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .cx-post-grid > .cx-card {
+    flex-basis: calc((100% - var(--grid-gap)) / 2);
+  }
+}
+@media (max-width: 640px) {
+  .cx-post-grid > .cx-card {
+    flex-basis: 100%;
+  }
+}
+.cx-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--paper);
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    transform 0.25s var(--ease-out);
+}
+.cx-card-media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background: var(--paper-hi);
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+.cx-card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: clamp(18px, 2vw, 24px);
+}
+.cx-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-bottom: 10px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 700;
+  font-size: clamp(17px, 1.35vw, 19.5px);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.cx-card-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  flex-grow: 1;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ash);
+}
+
+/* hover / keyboard focus: a quiet lift, accent edge, image eases in */
+.cx-feature:hover,
+.cx-feature:focus-within,
+.cx-card:hover,
+.cx-card:focus-within {
+  border-color: color-mix(in srgb, var(--dot) 55%, var(--rule));
+}
+.cx-card:hover,
+.cx-card:focus-within {
+  background: var(--paper-hi);
+}
+.cx-card:hover {
+  transform: translateY(-3px);
+}
+.cx-feature:hover .cx-feature-media img,
+.cx-card:hover .cx-card-media img {
+  transform: scale(1.03);
+}
+.cx-feature:hover .cx-card-more,
+.cx-card:hover .cx-card-more {
+  letter-spacing: 0.12em;
+}
+.cx-feature:has(.cx-card-link:focus-visible),
+.cx-card:has(.cx-card-link:focus-visible) {
+  outline: 2px solid var(--dot);
+  outline-offset: 3px;
+}
+
+/* pager: newer / numbered pages / older */
 .cx-pager {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding: 32px 0 0;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
 }
-.cx-pager .label {
+.cx-pager-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 100px;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+a.cx-pager-step:hover {
+  border-color: var(--dot);
+  color: var(--dot);
+}
+.cx-pager-step.is-disabled {
+  opacity: 0.3;
+}
+.cx-pager-pages {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   color: var(--ash);
+}
+.cx-pager-pages a,
+.cx-pager-pages [aria-current="page"] {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.cx-pager-pages a {
+  color: var(--ash);
+}
+.cx-pager-pages a:hover {
+  color: var(--ink);
+  border-color: var(--rule);
+}
+.cx-pager-pages [aria-current="page"] {
+  color: #000;
+  background: var(--dot);
+}
+@media (max-width: 480px) {
+  .cx-pager-step {
+    padding: 12px 14px;
+  }
+  .cx-pager-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 .cx-terms {
@@ -532,14 +1229,24 @@
   margin: 0 0 16px;
 }
 .cx-service-num {
-  font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-weight: 800;
   font-size: 12px;
   color: var(--c);
   margin-bottom: 8px;
 }
 .cx-service-name {
-  font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-weight: 700;
   font-size: 17px;
   color: var(--ink);
@@ -566,10 +1273,14 @@
   gap: 10px;
 }
 @media (max-width: 900px) {
-  .cx-service-grid { grid-template-columns: repeat(2, 1fr); }
+  .cx-service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 @media (max-width: 560px) {
-  .cx-service-grid { grid-template-columns: 1fr; }
+  .cx-service-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── RELATED SERVICES (service detail pages) ──────────────────────── */
@@ -588,7 +1299,9 @@
   padding: 10px 18px;
   font-size: 13px;
   color: var(--ink);
-  transition: border-color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 .cx-related-services a:hover {
   border-color: var(--c);

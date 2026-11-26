@@ -18,6 +18,12 @@
 /* Careers: job board, job detail, application/partnership forms (cy- prefix). */
 @import "../styles/pages/careers.css";
 
+/* Service landing pages and the /services/ hub (svc-, hub- prefixes). */
+@import "../styles/pages/services.css";
+
+/* About and Contact pages, contact enquiry form (co-, enq- prefixes). */
+@import "../styles/pages/company.css";
+
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));

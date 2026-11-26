@@ -36,7 +36,7 @@ const WIDTHS = (process.env.WIDTHS ?? "1440,1280,1024,390,375,360")
   .map((w) => Number(w.trim()))
   .filter(Boolean);
 const REDUCED_WIDTHS = [WIDTHS[0], WIDTHS.find((w) => w < 768)].filter(Boolean);
-const TWO_CYCLES_MS = 13_500; // the rotor spends 6.5s on each word
+const TWO_CYCLES_MS = 9_500; // the rotor spends 4.5s on each word (HeroRotor.tsx)
 const HERO_WINDOW_MS = 8_000; // long enough to see at least one word change
 const SETTLE_MS = 1_200; // services glow and bar transition for up to 0.6s
 const SAMPLE_MS = 200;
@@ -336,7 +336,9 @@ async function motionPass(page, width) {
   // a later section through two rotor cycles
   await scrollTo(
     page,
-    `(() => { const b = document.querySelector(".cs-badge"); return Math.round(b.getBoundingClientRect().top + scrollY - innerHeight / 2); })()`
+    // The Case Studies section (and its badge) isn't on the homepage
+    // right now; any later section serves the same purpose.
+    `(() => { const b = document.querySelector(".cs-badge") ?? document.getElementById("why"); return Math.round(b.getBoundingClientRect().top + scrollY - innerHeight / 2); })()`
   );
   const other = await sample(page, TWO_CYCLES_MS);
   check(

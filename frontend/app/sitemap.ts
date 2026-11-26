@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPathIndex, listTerms } from "@/lib/wordpress";
 import { absoluteUrl } from "@/lib/site";
+import { listJobs } from "@/lib/careers/jobs";
 
 /**
  * Mirrors what the Yoast sitemaps listed (pages, posts, categories, tags,
@@ -10,14 +11,37 @@ import { absoluteUrl } from "@/lib/site";
  */
 export const revalidate = 3600;
 
+// /services/ is deliberately absent: it canonicalises to the services
+// overview's established URL (content/services-overview.ts), which is
+// listed from the path index below like every other WordPress page.
 const STATIC: MetadataRoute.Sitemap = [
   { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
-  { url: absoluteUrl("/services/"), changeFrequency: "monthly", priority: 0.8 },
   { url: absoluteUrl("/about/"), changeFrequency: "monthly", priority: 0.6 },
   { url: absoluteUrl("/contact/"), changeFrequency: "yearly", priority: 0.6 },
+  { url: absoluteUrl("/careers/"), changeFrequency: "weekly", priority: 0.6 },
+  {
+    url: absoluteUrl("/careers/partnership/"),
+    changeFrequency: "yearly",
+    priority: 0.4,
+  },
 ];
 
+/** Open job pages (WordPress-managed, with the static seed list as fallback). */
+async function jobUrls(): Promise<MetadataRoute.Sitemap> {
+  try {
+    return (await listJobs()).map((j) => ({
+      url: absoluteUrl(`/careers/${j.slug}/`),
+      lastModified: j.modified ?? undefined,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const jobs = await jobUrls();
   try {
     const index = await getPathIndex();
     const entries: MetadataRoute.Sitemap = index.entries
@@ -55,12 +79,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           },
         ]
       : [];
-    return [...STATIC, ...entries, ...terms, ...author];
+    return [...STATIC, ...jobs, ...entries, ...terms, ...author];
   } catch (error) {
     console.error(
       "[sitemap] WordPress unavailable, serving static routes only:",
       error
     );
-    return STATIC;
+    return [...STATIC, ...jobs];
   }
 }

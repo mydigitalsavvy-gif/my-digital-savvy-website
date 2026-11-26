@@ -35,6 +35,18 @@ export function inlinesToHtml(items: Inline[]): string {
     .join("");
 }
 
+/**
+ * Ordered steps as class-free HTML that html-blocks.ts reads back as a
+ * steps block (an <ol> whose every item opens with a heading).
+ */
+export function stepsToHtml(
+  items: { title: string; body: ContentBlock[] }[]
+): string {
+  return `<ol>${items
+    .map((s) => `<li><h3>${esc(s.title)}</h3>${blocksToHtml(s.body)}</li>`)
+    .join("")}</ol>`;
+}
+
 export function blocksToHtml(blocks: ContentBlock[]): string {
   return blocks
     .map((b) => {
@@ -58,6 +70,18 @@ export function blocksToHtml(blocks: ContentBlock[]): string {
         }
         case "quote":
           return `<blockquote>${inlinesToHtml(b.content)}</blockquote>`;
+        case "media":
+          return blocksToHtml([
+            ...b.lead,
+            { type: "image", image: b.image, caption: b.caption },
+            ...b.content,
+          ]);
+        case "table": {
+          const row = (cells: Inline[][], tag: "th" | "td") =>
+            `<tr>${cells.map((c) => `<${tag}>${inlinesToHtml(c)}</${tag}>`).join("")}</tr>`;
+          const head = b.head ? `<thead>${row(b.head, "th")}</thead>` : "";
+          return `<table>${head}<tbody>${b.rows.map((r) => row(r, "td")).join("")}</tbody></table>`;
+        }
         case "steps":
           // Steps live in their own repeater field; flattened here only as a fallback.
           return b.items

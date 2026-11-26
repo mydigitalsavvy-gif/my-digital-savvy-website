@@ -14,9 +14,21 @@ export async function GET() {
     const index = await getPathIndex();
     const map: Record<string, string> = { ...index.redirects };
     for (const svc of await entriesOfKind("service")) {
-      const alias = `/services/${svc.slug}/`;
-      if (svc.path !== alias && !index.entries.some((e) => e.path === alias)) {
-        map[alias] = svc.path;
+      // /services/<wordpress-slug>/ and the clean catalogue URL
+      // /services/<catalogue-slug>/ (e.g. /services/video-editing/) both
+      // 301 to the page's one canonical URL, unless something lives there.
+      const aliases = [
+        `/services/${svc.slug}/`,
+        ...(svc.catalogueSlug ? [`/services/${svc.catalogueSlug}/`] : []),
+      ];
+      for (const alias of aliases) {
+        if (
+          svc.path !== alias &&
+          !map[alias] &&
+          !index.entries.some((e) => e.path === alias)
+        ) {
+          map[alias] = svc.path;
+        }
       }
     }
     return NextResponse.json({ redirects: map, source: index.source });

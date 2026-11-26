@@ -10,6 +10,7 @@ import {
   listServices,
   listTestimonials,
 } from "@/lib/wordpress";
+import { getServicePaths } from "./service-landing";
 
 /**
  * Homepage content: WordPress where it supplies a slice, the static
@@ -36,6 +37,12 @@ export const getHomePage = cache(async (): Promise<HomeContent> => {
     applySlice("services", async () =>
       applyServices(content, await listServices())
     ),
+    applySlice("service pages", async () => {
+      const paths = await getServicePaths();
+      for (const item of content.services.items) {
+        if (paths[item.slug]) item.pageHref = paths[item.slug];
+      }
+    }),
     applySlice("blog link", async () => {
       const index = await getPathIndex();
       if (index.blogIndexPath) content.blog.cta.href = index.blogIndexPath;
@@ -81,9 +88,10 @@ function applySettings(c: HomeContent, s: SiteSettingsModel | null) {
   if (s.googleReviewUrl) c.proof.rating.href = s.googleReviewUrl;
 }
 
-function toQuote(t: TestimonialModel, quoted: boolean): Testimonial {
+/** Quotation marks are drawn by the Proof design, so the text stays bare. */
+function toQuote(t: TestimonialModel): Testimonial {
   return {
-    quote: [quoted ? `"${t.review}"` : t.review],
+    quote: [t.review],
     name: t.name,
     source: t.source ?? "Review",
   };
@@ -93,11 +101,8 @@ function toQuote(t: TestimonialModel, quoted: boolean): Testimonial {
 function applyTestimonials(c: HomeContent, list: TestimonialModel[]) {
   if (list.length < 2) return;
   const [featured, ...rest] = list;
-  c.proof.featured = toQuote(featured, false);
-  c.proof.voices = rest.slice(0, 5).map((t) => toQuote(t, true));
-  c.proof.marqueeNames = list
-    .slice(0, 6)
-    .map((t) => `${t.name}${t.rating === 5 ? " ★★★★★" : ""}`);
+  c.proof.featured = toQuote(featured);
+  c.proof.voices = rest.slice(0, 5).map(toQuote);
 }
 
 /** Service CPT copy overrides the matching catalogue panel's lede; icons/colours stay design-owned. */

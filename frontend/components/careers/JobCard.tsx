@@ -1,13 +1,23 @@
-import Link from "next/link";
 import { isJobOpen, type JobModel } from "@/types/careers";
 import { employmentTypeLabel, formatDeadline } from "@/lib/careers/format";
 
-export function JobCard({ job }: { job: JobModel }) {
+/**
+ * One position. Open roles have a single action, "Apply now", which opens
+ * the application popup on the careers page. The card no longer links to
+ * the job's own page (/careers/<slug>/ still works for direct visits).
+ */
+export function JobCard({
+  job,
+  onApply,
+}: {
+  job: JobModel;
+  onApply: (job: JobModel) => void;
+}) {
   const open = isJobOpen(job);
   const deadline = formatDeadline(job.applicationDeadline);
   return (
     <li className={open ? "cy-job-card" : "cy-job-card is-closed"}>
-      <Link href={`/careers/${job.slug}/`} className="cy-job-card-link">
+      <div className="cy-job-card-body">
         <div className="cy-job-card-top">
           <span className="cy-job-status" data-status={job.status}>
             {open ? "Open" : job.status === "closed" ? "Closed" : "Unavailable"}
@@ -23,13 +33,23 @@ export function JobCard({ job }: { job: JobModel }) {
           </li>
         </ul>
         {job.summary ? <p className="cy-job-summary">{job.summary}</p> : null}
-        <span className="cy-job-cta">
-          {open ? "View & apply" : "View details"} →
-        </span>
-        {!open && deadline ? (
-          <span className="cy-job-closed-note">Applications closed {deadline}</span>
-        ) : null}
-      </Link>
+        {open ? (
+          <button
+            type="button"
+            className="btn solid cy-job-apply"
+            aria-haspopup="dialog"
+            onClick={() => onApply(job)}
+          >
+            Apply now<span className="sr-only">: {job.title}</span>
+          </button>
+        ) : deadline ? (
+          <span className="cy-job-closed-note">
+            Applications closed {deadline}
+          </span>
+        ) : (
+          <span className="cy-job-closed-note">Applications closed</span>
+        )}
+      </div>
     </li>
   );
 }

@@ -1,0 +1,1255 @@
+/* ── SERVICE PAGES (svc-) AND THE SERVICES HUB (hub-) ─────────────────
+   Built only from the existing tokens and type treatments (--paper,
+   --paper-hi, --ink, --ash, --rule, the four accent slots, .display,
+   .label, .head, .btn). Each service page sets --c to its own catalogue
+   colour, so one template reads as nine distinct pages. */
+
+.svc {
+  --svc-gap: clamp(64px, 8vw, 112px);
+}
+.svc-section {
+  padding-top: var(--svc-gap);
+}
+
+.svc-kicker {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--c);
+}
+.svc-h2 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  line-height: 1;
+  max-width: 20ch;
+  margin-bottom: clamp(20px, 2.4vw, 28px);
+  text-wrap: balance;
+}
+.svc-lede {
+  max-width: 62ch;
+  margin: calc(clamp(36px, 5vw, 64px) * -0.4) 0 clamp(28px, 3.4vw, 44px);
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.7;
+  color: var(--ash);
+}
+/* "How it works" and "Process": the intro and a visual side by side.
+   How it works puts the visual first on wide screens, Process puts it
+   second, so the two alternate down the page; phones read text first. */
+.svc-approach-intro,
+.svc-process-intro {
+  display: grid;
+  gap: clamp(22px, 4vw, 40px);
+  margin: calc(clamp(36px, 5vw, 64px) * -0.4) 0 clamp(28px, 3.4vw, 44px);
+}
+.svc-approach-intro .svc-lede,
+.svc-process-intro .svc-lede {
+  margin: 0;
+}
+/* one frame for every illustration in the page body */
+.svc-approach-visual,
+.svc-process-visual,
+.svc-challenge-visual {
+  border: 1px solid var(--rule);
+  padding: clamp(14px, 2vw, 24px);
+}
+/* "The challenge": the illustration follows "Signs you need this" */
+.svc-challenge-visual {
+  margin-top: clamp(22px, 2.6vw, 32px);
+}
+/* stacked (tablet and phone): keep the frames to a comfortable width */
+@media (max-width: 860px) {
+  .svc-approach-visual,
+  .svc-process-visual,
+  .svc-challenge-visual {
+    max-width: 560px;
+  }
+}
+.svc-approach-visual .lottie {
+  --lot-acc: var(--c);
+  max-width: 420px;
+  margin: 0 auto;
+}
+@media (min-width: 861px) {
+  .svc-approach-intro {
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    align-items: center;
+  }
+  .svc-process-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: center;
+  }
+  .svc-approach-visual {
+    order: -1;
+  }
+  /* beside a visual the intro reads as the section's statement */
+  .svc-approach-intro .svc-lede,
+  .svc-process-intro .svc-lede {
+    max-width: 36ch;
+    font-size: clamp(18px, 1.75vw, 24px);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+}
+
+/* ── 1. hero ── */
+.svc-hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(40px, 6vw, 88px);
+  padding-bottom: clamp(48px, 6vw, 88px);
+  border-bottom: 1px solid var(--rule);
+}
+.svc-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 60% 70% at 88% 18%,
+      color-mix(in srgb, var(--c) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0
+      0 / 32px 32px;
+  pointer-events: none;
+}
+.svc-hero > * {
+  position: relative;
+}
+.svc-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: clamp(32px, 5vw, 88px);
+  align-items: end;
+}
+.svc-title {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  margin-bottom: clamp(20px, 2.6vw, 32px);
+}
+.svc-title-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(14px, 1.6vw, 20px);
+  font-size: clamp(13px, 1.25vw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+.svc-title-name::before {
+  content: "";
+  flex: 0 0 28px;
+  height: 2px;
+  background: var(--c);
+}
+.svc-title-line {
+  display: block;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.1rem, 5.2vw, 4.6rem);
+  line-height: 0.98;
+  max-width: 17ch;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.svc-intro {
+  max-width: 60ch;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.65;
+  color: var(--ash);
+}
+.svc-hero .btns {
+  margin-top: clamp(24px, 3vw, 36px);
+}
+
+.svc-glance {
+  position: relative;
+  border: 1px solid var(--rule);
+  background: var(--paper-hi);
+  padding: clamp(22px, 2.4vw, 30px);
+}
+.svc-glance::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 2px;
+  background: var(--c);
+}
+/* 32-visuals.css hides .wd-mark on phones for the homepage's pinned
+   panels; on these pages the mark is the visual, so it stays. */
+.svc-glance .wd-mark,
+.hub-card .wd-mark {
+  display: block;
+}
+.svc-glance .wd-mark {
+  width: 64px;
+  margin: 0 0 20px;
+}
+.svc-glance-image {
+  margin-bottom: 20px;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+.svc-glance-image img {
+  display: block;
+}
+.svc-glance-image.svc-art {
+  aspect-ratio: 16 / 10;
+}
+.svc-glance .label {
+  display: block;
+  margin-bottom: 10px;
+}
+.svc-glance p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ash);
+}
+.svc-glance-outcome {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink) !important;
+  font-weight: 500;
+}
+.svc-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+.svc-tags li {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 100px;
+  padding: 6px 12px;
+}
+
+/* ── 2. challenge ── */
+.svc-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.svc-prose p {
+  max-width: 62ch;
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.75;
+  color: var(--ash);
+}
+.svc-prose p + p {
+  margin-top: 1em;
+}
+.svc-signs {
+  padding-left: clamp(20px, 2.4vw, 32px);
+  border-left: 1px solid var(--rule);
+}
+.svc-signs .label {
+  display: block;
+  margin-bottom: 12px;
+}
+.svc-signs ul {
+  list-style: none;
+}
+.svc-signs li {
+  position: relative;
+  padding: 13px 0 13px 28px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.svc-signs li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 19px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+}
+
+/* ── 3. how it works: three pillars on a hairline grid ── */
+.svc-pillars {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.svc-pillars li {
+  background: var(--paper);
+  padding: clamp(24px, 2.6vw, 36px) clamp(20px, 2.2vw, 30px);
+}
+.svc-pillar-n {
+  display: block;
+  margin-bottom: 18px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  line-height: 1;
+  color: var(--c);
+}
+.svc-pillars h3,
+.svc-included h3,
+.svc-audience h3 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: clamp(15px, 1.3vw, 17px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.svc-pillars p,
+.svc-included p,
+.svc-audience p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ash);
+}
+
+/* ── 4. what's included: a two/three-column index ── */
+.svc-included {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(24px, 3.4vw, 56px);
+}
+.svc-included li {
+  position: relative;
+  padding: 22px 0 26px 22px;
+  border-top: 1px solid var(--rule);
+}
+.svc-included li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 29px;
+  width: 8px;
+  height: 8px;
+  background: var(--c);
+}
+
+/* ── know the difference ── */
+.svc-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: clamp(28px, 4vw, 64px);
+  padding: clamp(28px, 4vw, 56px);
+  border: 1px solid var(--rule);
+  background: var(--paper-hi);
+}
+.svc-compare-head p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ash);
+  max-width: 46ch;
+}
+.svc-compare-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+.svc-compare-col {
+  border-top: 2px solid var(--c);
+  padding-top: 18px;
+}
+.svc-compare-col h3 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.svc-compare-col.is-this h3 {
+  color: var(--c);
+}
+.svc-compare-col ul {
+  list-style: none;
+}
+.svc-compare-col li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ash);
+}
+.svc-compare-col.is-this li {
+  color: var(--ink);
+}
+.svc-compare-link {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c);
+  transition: gap 0.2s;
+}
+.svc-compare-link:hover {
+  gap: 10px;
+}
+
+/* ── 5. who it's for ── */
+.svc-audience {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 36px);
+}
+.svc-audience li {
+  padding-top: 20px;
+  border-top: 2px solid var(--rule);
+  transition: border-color 0.25s;
+}
+.svc-audience li:hover {
+  border-top-color: var(--c);
+}
+
+/* ── 6. process: four shapes ── */
+.svc-when {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+.svc-seq h3,
+.svc-cycle h3,
+.svc-sprint h3,
+.svc-pipe h3 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: clamp(15px, 1.3vw, 17px);
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.svc-seq p,
+.svc-cycle p,
+.svc-sprint p,
+.svc-pipe p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ash);
+}
+
+/* sequence: a vertical timeline that settles into upkeep */
+.svc-seq {
+  list-style: none;
+  max-width: 760px;
+}
+.svc-seq li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 28px);
+  padding-bottom: clamp(24px, 3vw, 36px);
+}
+.svc-seq li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 48px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(var(--c), var(--rule));
+}
+.svc-seq-n {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--c);
+  background: var(--paper);
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--c);
+}
+.svc-seq li:last-child .svc-seq-n {
+  background: var(--c);
+  color: #050505;
+}
+.svc-seq li > div {
+  padding-top: 4px;
+}
+
+/* cycle: the month as a loop of cards that returns to the start */
+.svc-cycle ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.svc-cycle li {
+  position: relative;
+  border: 1px solid var(--rule);
+  background: var(--paper-hi);
+  padding: 22px 22px 24px;
+}
+/* arrows between cards on the same row */
+.svc-cycle li:not(:nth-child(3n))::after {
+  content: "→";
+  position: absolute;
+  right: -22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--c);
+}
+.svc-cycle-n {
+  display: block;
+  margin-bottom: 12px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--c);
+}
+.svc-cycle-loop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 14px;
+  border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent);
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+/* sprint: set up once, then a repeating loop */
+.svc-sprint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 32px);
+}
+.svc-sprint-phase {
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 1px solid var(--rule);
+}
+.svc-sprint-phase.is-loop {
+  border: 1.5px dashed var(--c);
+  background: color-mix(in srgb, var(--c) 5%, transparent);
+}
+.svc-sprint-phase > .label {
+  display: block;
+  margin-bottom: 8px;
+}
+.svc-sprint-phase.is-loop > .label {
+  color: var(--c);
+}
+.svc-sprint ol {
+  list-style: none;
+}
+.svc-sprint li {
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.svc-sprint li:first-child {
+  border-top: 0;
+}
+
+/* pipeline: stages with a hand-off, showing what each side does */
+.svc-pipe {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.svc-pipe li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--c);
+  background: var(--paper-hi);
+  padding: 20px 18px 22px;
+}
+.svc-pipe-n {
+  margin-bottom: 10px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--c);
+}
+.svc-pipe p {
+  font-size: 13.5px;
+}
+.svc-pipe b {
+  display: block;
+  margin-bottom: 3px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.svc-pipe-us b {
+  color: var(--c);
+}
+.svc-pipe-you {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.svc-pipe-you b {
+  color: var(--ink);
+}
+.svc-pipe-us + .svc-pipe-you {
+  margin-top: 14px;
+  border-top: 1px dashed var(--rule);
+}
+
+.svc-process-note {
+  max-width: 70ch;
+  margin-top: clamp(22px, 2.6vw, 32px);
+  padding-left: 14px;
+  border-left: 2px solid var(--c);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ash);
+}
+
+/* ── tools ── */
+.svc-tools-section {
+  padding-top: clamp(48px, 6vw, 80px);
+}
+/* the overview toggle sits close under the tools strip */
+.svc-tools-section + .svc-section {
+  padding-top: clamp(28px, 3.4vw, 48px);
+}
+.svc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 22px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.svc-tools ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.svc-tools li {
+  border: 1px solid var(--rule);
+  border-radius: 100px;
+  padding: 7px 15px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ── the existing WordPress copy, behind one click ── */
+.svc-longform {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.svc-longform summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 24px 0;
+}
+.svc-longform summary::-webkit-details-marker {
+  display: none;
+}
+.svc-longform summary .label {
+  grid-column: 1;
+}
+.svc-longform-title {
+  grid-column: 1;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 700;
+  font-size: clamp(16px, 1.8vw, 21px);
+  color: var(--ink);
+}
+.svc-longform summary::after {
+  content: "+";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  font-size: 20px;
+  color: var(--c);
+  transition:
+    transform 0.25s var(--ease-out),
+    border-color 0.2s;
+}
+.svc-longform[open] summary::after {
+  transform: rotate(45deg);
+  border-color: var(--c);
+}
+.svc-longform summary:hover .svc-longform-title {
+  color: var(--c);
+}
+.svc-longform summary:focus-visible {
+  outline: 2px solid var(--dot);
+  outline-offset: 4px;
+}
+.svc-longform-body {
+  padding: 8px 0 clamp(32px, 4vw, 56px);
+}
+.svc-longform-body .svc-h2 {
+  max-width: 28ch;
+}
+
+/* ── 7. related ── */
+.svc-related {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.svc-related a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(20px, 2.4vw, 28px);
+  border: 1px solid var(--rule);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s var(--ease-out);
+}
+.svc-related a:hover,
+.svc-related a:focus-visible {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 6%, transparent);
+}
+.svc-related a:hover {
+  transform: translateY(-2px);
+}
+.svc-related-name {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.svc-related-why {
+  flex-grow: 1;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ash);
+}
+.svc-related-cta {
+  margin-top: 18px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+/* ── 9. closing call to action ── */
+.svc-cta {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: clamp(40px, 6vw, 88px) clamp(22px, 5vw, 64px);
+  border: 1px solid var(--rule);
+  background:
+    radial-gradient(
+      ellipse 70% 80% at 50% 0%,
+      color-mix(in srgb, var(--c) 12%, transparent),
+      transparent 70%
+    ),
+    var(--paper-hi);
+}
+.svc-cta .label {
+  display: block;
+  margin-bottom: 16px;
+  color: var(--c);
+}
+.svc-cta h2 {
+  font-size: clamp(1.9rem, 4.6vw, 3.8rem);
+  max-width: 20ch;
+  margin: 0 auto 18px;
+  text-wrap: balance;
+}
+.svc-cta p {
+  max-width: 52ch;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ash);
+}
+.svc-cta .btns {
+  justify-content: center;
+  margin-top: 28px;
+}
+
+/* ── responsive ── */
+@media (max-width: 1100px) {
+  .svc-included {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .svc-audience {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .svc-compare {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .svc-hero-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .svc-split {
+    grid-template-columns: 1fr;
+  }
+  .svc-signs {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .svc-pillars {
+    grid-template-columns: 1fr;
+  }
+  .svc-related {
+    grid-template-columns: 1fr;
+  }
+  .svc-cycle ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .svc-cycle li:not(:nth-child(3n))::after {
+    content: none;
+  }
+  .svc-cycle li:nth-child(odd)::after {
+    content: "→";
+    position: absolute;
+    right: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--c);
+  }
+  .svc-sprint {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .svc-included,
+  .svc-audience,
+  .svc-compare-cols {
+    grid-template-columns: 1fr;
+  }
+  .svc-cycle ol {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .svc-cycle li:nth-child(odd)::after,
+  .svc-cycle li:not(:last-child)::after {
+    content: "↓";
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: -22px;
+    transform: translateX(-50%);
+  }
+  .svc-cycle li:last-child::after {
+    content: none;
+  }
+  .svc-pipe {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══ SERVICES HUB ════════════════════════════════════════════════════ */
+.hub-hero h1 {
+  max-width: 16ch;
+}
+/* ── service illustrations (content/service-visuals.ts) ───────────────
+   One frame for every service image and animation: the dark panel and
+   dot grid of the page heroes. The artwork is transparent, so it is
+   letterboxed into this frame rather than cropped. */
+.svc-art {
+  position: relative;
+  background-color: #0b0b0b;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.05) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+.svc-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* overview card: the image heads the card, edge to edge */
+.hub-card-media {
+  aspect-ratio: 2 / 1;
+  margin: calc(-1 * var(--hub-pad)) calc(-1 * var(--hub-pad)) 22px;
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+.hub-card-media img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.6s var(--ease-out);
+}
+.hub-card:hover .hub-card-media img {
+  transform: scale(1.03);
+}
+/* the wide single card (Website Development): image beside the copy */
+@media (min-width: 641px) {
+  .hub-grid > .hub-card:only-child:has(> .hub-card-media) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 3vw, 44px);
+    align-content: start;
+  }
+  .hub-grid > .hub-card:only-child > * {
+    grid-column: 2;
+  }
+  .hub-grid > .hub-card:only-child > .hub-card-media {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    aspect-ratio: auto;
+    min-height: 240px;
+    margin: calc(-1 * var(--hub-pad)) 0 calc(-1 * var(--hub-pad))
+      calc(-1 * var(--hub-pad));
+    border-bottom: 0;
+    border-right: 1px solid var(--rule);
+  }
+}
+
+/* the CMS intro's two paragraphs */
+.hub-hero .hero-sub + .hero-sub {
+  margin-top: 1em;
+}
+/* the CMS closing sentence, set just above the free-audit button */
+.hub .audit-copy:has(+ .audit-lead) {
+  margin-bottom: 14px;
+}
+.hub .audit-lead {
+  max-width: 56ch;
+  margin: 0 auto 32px;
+  color: var(--ink);
+  font-size: clamp(14px, 1.3vw, 15.5px);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.hub-group {
+  padding-top: clamp(56px, 7vw, 100px);
+}
+.hub-group-head {
+  display: grid;
+  grid-template-columns: clamp(48px, 6vw, 80px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding-bottom: 18px;
+  margin-bottom: clamp(22px, 3vw, 32px);
+  border-bottom: 1px solid var(--rule);
+}
+.hub-group-n {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  color: var(--ash);
+}
+.hub-group-head h2 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.hub-group-head p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ash);
+  max-width: 60ch;
+}
+
+.hub-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+/* a group with a single service (Website Development) gets a wider card */
+.hub-grid > .hub-card:only-child {
+  grid-column: span 2;
+}
+@media (max-width: 1000px) {
+  .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .hub-grid > .hub-card:only-child {
+    grid-column: auto;
+  }
+}
+.hub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  --hub-pad: clamp(22px, 2.4vw, 30px);
+  padding: var(--hub-pad);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  transition:
+    border-color 0.25s,
+    transform 0.25s var(--ease-out),
+    background 0.25s;
+}
+.hub-card:hover,
+.hub-card:focus-within {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 4%, var(--paper));
+}
+.hub-card:hover {
+  transform: translateY(-3px);
+}
+.hub-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.hub-card .wd-mark {
+  width: 52px;
+  margin: 0;
+}
+.hub-card-name {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+/* CMS overview copy: headline as the lead, then the description, then the
+   closing line as a quiet statement above the link. */
+.hub-card-headline {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--c);
+  margin-bottom: 10px;
+}
+.hub-card-desc {
+  flex-grow: 1;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ash);
+}
+.hub-card-closing {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.hub-card-cta {
+  margin-top: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+/* the whole card is the link's hit area */
+.hub-card-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.hub-card-cta:focus-visible {
+  outline: none;
+}
+.hub-card:has(.hub-card-cta:focus-visible) {
+  outline: 2px solid var(--dot);
+  outline-offset: 3px;
+}
+
+.hub-compare {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4vw, 64px);
+}
+.hub-compare li {
+  padding: 22px 0;
+  border-top: 1px solid var(--rule);
+}
+.hub-compare-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 700;
+  font-size: clamp(15px, 1.4vw, 17px);
+}
+.hub-compare-pair a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--dot);
+  text-underline-offset: 4px;
+  transition: color 0.2s;
+}
+.hub-compare-pair a:hover {
+  color: var(--dot);
+}
+.hub-compare-pair > span[aria-hidden] {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.hub-compare li > p:last-child {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ash);
+}
+@media (max-width: 760px) {
+  .hub-compare {
+    grid-template-columns: 1fr;
+  }
+}

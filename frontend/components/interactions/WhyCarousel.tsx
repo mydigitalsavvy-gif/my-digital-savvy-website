@@ -2,32 +2,36 @@
 
 import { useEffect } from "react";
 
-/** Dwell time per card — slow enough to read, not a distraction. */
+/** Dwell time per card: slow enough to read, not a distraction. */
 const AUTOPLAY_MS = 5000;
+/** After a manual move (arrow, key, swipe, wheel), wait this long before autoplay resumes. */
+const RESUME_AFTER_MS = 9000;
 
 /**
  * Native horizontal scroll-snap does the moving; this keeps the "NN / 12"
- * counter in sync, wires the arrow buttons and Left/Right keys, and
- * scrolls smoothly to a card — plus a gentle autoplay.
+ * counter in sync, wires the arrow buttons and Left/Right keys, and adds
+ * a gentle autoplay.
  *
- * Autoplay only runs while: reduced motion isn't requested, the carousel
- * is actually on screen (IntersectionObserver), and the visitor hasn't
- * touched it yet. The first touch/drag, wheel scroll, arrow click, arrow
- * key, or focus into the region turns autoplay off for good — once
- * someone's in control, it never jumps the card out from under them
- * again. Manual navigation (buttons, keys, drag) is the same `goTo` path
- * autoplay uses, so it keeps working identically before and after.
+ * Autoplay advances one card at a time and only while ALL of these hold:
+ *  - reduced motion isn't requested (then it never starts)
+ *  - the carousel is on screen (IntersectionObserver) and the tab is visible
+ *  - the pointer isn't over it and focus isn't inside it
+ *  - nobody has moved it by hand in the last RESUME_AFTER_MS
+ * so it never pulls a card away from someone reading or navigating.
+ * Manual navigation (buttons, keys, swipe/drag) uses the same goTo path.
  */
 export function WhyCarousel() {
   useEffect(() => {
     const track = document.getElementById("whyTrack");
     const list = document.getElementById("whyList");
     if (!track || !list) return;
+    const shell = track.closest<HTMLElement>(".why-shell") ?? track;
     const cards = Array.from(list.children) as HTMLElement[];
     const countEl = document.getElementById("whyCount");
     const prevBtn = document.getElementById("whyPrev");
     const nextBtn = document.getElementById("whyNext");
     const n = cards.length;
+    if (!n) return;
 
     const currentIndex = () => {
       const scrollLeft = track.scrollLeft;
@@ -42,6 +46,9 @@ export function WhyCarousel() {
       });
       return best;
     };
+
+    const atEnd = () =>
+      track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
 
     const paint = () => {
       const i = currentIndex();
@@ -70,51 +77,69 @@ export function WhyCarousel() {
       }
     };
 
-    // ── autoplay: start only when visible, stop for good on interaction
+    // ── autoplay with pause conditions
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    let timer = 0;
-    let userInteracted = false;
     let inView = false;
+    let hovered = false;
+    let focused = false;
+    let holdUntil = 0;
+    let timer = 0;
 
-    const stopAutoplay = () => {
-      if (timer) {
-        window.clearInterval(timer);
-        timer = 0;
-      }
+    const canAdvance = () =>
+      !reduce &&
+      inView &&
+      !hovered &&
+      !focused &&
+      !document.hidden &&
+      Date.now() >= holdUntil;
+
+    const tick = () => {
+      if (!canAdvance()) return;
+      // at the last visible position, return to the first card
+      if (atEnd()) goTo(0);
+      else goTo(currentIndex() + 1, true);
     };
-    const startAutoplay = () => {
-      if (reduce || userInteracted || !inView || timer) return;
-      timer = window.setInterval(
-        () => goTo(currentIndex() + 1, true),
-        AUTOPLAY_MS
-      );
-    };
-    const interact = () => {
-      if (userInteracted) return;
-      userInteracted = true;
-      stopAutoplay();
+    if (!reduce) timer = window.setInterval(tick, AUTOPLAY_MS);
+
+    const hold = () => {
+      holdUntil = Date.now() + RESUME_AFTER_MS;
     };
 
     const onPrev = () => {
-      interact();
+      hold();
       goTo(currentIndex() - 1);
     };
     const onNext = () => {
-      interact();
+      hold();
       goTo(currentIndex() + 1);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        interact();
+        hold();
         goTo(currentIndex() + 1);
-      }
-      if (e.key === "ArrowLeft") {
+      } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        interact();
+        hold();
         goTo(currentIndex() - 1);
+      }
+    };
+    const onEnter = () => {
+      hovered = true;
+    };
+    const onLeave = () => {
+      hovered = false;
+      hold();
+    };
+    const onFocusIn = () => {
+      focused = true;
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (!shell.contains(e.relatedTarget as Node | null)) {
+        focused = false;
+        hold();
       }
     };
 
@@ -123,8 +148,8 @@ export function WhyCarousel() {
       io = new IntersectionObserver(
         ([entry]) => {
           inView = entry.isIntersecting;
-          if (inView) startAutoplay();
-          else stopAutoplay();
+          // a fresh look at the section gets a full dwell before moving
+          if (inView) hold();
         },
         { threshold: 0.4 }
       );
@@ -132,24 +157,32 @@ export function WhyCarousel() {
     }
 
     track.addEventListener("scroll", onScroll, { passive: true });
-    track.addEventListener("pointerdown", interact, { passive: true });
-    track.addEventListener("wheel", interact, { passive: true });
-    track.addEventListener("focusin", interact);
+    track.addEventListener("pointerdown", hold, { passive: true });
+    track.addEventListener("touchstart", hold, { passive: true });
+    track.addEventListener("wheel", hold, { passive: true });
+    track.addEventListener("keydown", onKey);
+    shell.addEventListener("pointerenter", onEnter);
+    shell.addEventListener("pointerleave", onLeave);
+    shell.addEventListener("focusin", onFocusIn);
+    shell.addEventListener("focusout", onFocusOut);
     prevBtn?.addEventListener("click", onPrev);
     nextBtn?.addEventListener("click", onNext);
-    track.addEventListener("keydown", onKey);
     paint();
 
     return () => {
-      stopAutoplay();
+      window.clearInterval(timer);
       io?.disconnect();
       track.removeEventListener("scroll", onScroll);
-      track.removeEventListener("pointerdown", interact);
-      track.removeEventListener("wheel", interact);
-      track.removeEventListener("focusin", interact);
+      track.removeEventListener("pointerdown", hold);
+      track.removeEventListener("touchstart", hold);
+      track.removeEventListener("wheel", hold);
+      track.removeEventListener("keydown", onKey);
+      shell.removeEventListener("pointerenter", onEnter);
+      shell.removeEventListener("pointerleave", onLeave);
+      shell.removeEventListener("focusin", onFocusIn);
+      shell.removeEventListener("focusout", onFocusOut);
       prevBtn?.removeEventListener("click", onPrev);
       nextBtn?.removeEventListener("click", onNext);
-      track.removeEventListener("keydown", onKey);
     };
   }, []);
 

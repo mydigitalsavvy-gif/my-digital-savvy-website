@@ -1,13 +1,43 @@
-import type { AccentSlot, ProofContent } from "@/types/home";
-import { CountUp } from "@/components/interactions/CountUp";
+import type { AccentSlot, ProofContent, Testimonial } from "@/types/home";
 import { RichText } from "@/components/ui/rich-text";
 import { accentStyle } from "@/components/ui/accent";
-import { Marquee } from "./Marquee";
 
 /** Cycles the same dot/green/blue/magenta rhythm used elsewhere (mega menu, industries). */
-const VOICE_COLORS: AccentSlot[] = ["dot", "green", "blue", "magenta"];
+const VOICE_COLORS: AccentSlot[] = ["green", "blue", "magenta", "dot"];
 
+/** "Vinisha Ahuja" → "VA". Derived from the reviewer's own name, never invented. */
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
+
+function Attribution({ t }: { t: Testimonial }) {
+  return (
+    <figcaption className="pq-who">
+      <span className="pq-mono" aria-hidden="true">
+        {initials(t.name)}
+      </span>
+      <span>
+        <cite>{t.name}</cite>
+        <span className="pq-source">{t.source}</span>
+      </span>
+    </figcaption>
+  );
+}
+
+/**
+ * What clients say: an editorial layout of the genuine Google reviews.
+ * One lead quote, the rating as a quiet aside that links to the real
+ * listing, and the other voices set at different sizes so they read as
+ * distinct people rather than a row of identical cards. The scrolling
+ * reviewer-name strip (the old "Google review carousel") is gone.
+ */
 export function Proof({ proof }: { proof: ProofContent }) {
+  const [first, ...rest] = proof.voices;
   return (
     <section className="wrap" id="proof" aria-labelledby="proof-heading">
       <div className="head reveal">
@@ -15,66 +45,66 @@ export function Proof({ proof }: { proof: ProofContent }) {
         <span className="label">{proof.label}</span>
       </div>
 
-      <div className="proof reveal-group">
-        <blockquote className="proof-featured">
-          <p className="quote">
-            <RichText value={proof.featured.quote} />
-          </p>
-          <p className="who">
-            {proof.featured.name} · {proof.featured.source}
-          </p>
-        </blockquote>
+      <div className="pq reveal-group">
+        <figure className="pq-lead">
+          <blockquote>
+            <p>
+              <RichText value={proof.featured.quote} />
+            </p>
+          </blockquote>
+          <Attribution t={proof.featured} />
+        </figure>
 
-        {/* CONFIRM: href is still the reference's placeholder review link. */}
         <a
           href={proof.rating.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="rating"
-          aria-label={proof.rating.ariaLabel}
+          className="pq-rating"
+          aria-label={`${proof.rating.ariaLabel} (opens in a new tab)`}
         >
-          <div className="big" id="ratingNum">
-            {proof.rating.value}
-          </div>
-          <div className="stars" aria-hidden="true">
+          <span className="pq-rating-num">{proof.rating.value}</span>
+          <span className="pq-rating-stars" aria-hidden="true">
             ★★★★★
-          </div>
-          <p>
+          </span>
+          <span className="pq-rating-text">
             {proof.rating.textBefore}
-            <CountUp
-              as="strong"
-              target={proof.rating.reviewCount}
-              rootId="proof"
-              id="reviewCount"
-            />
+            <strong>{proof.rating.reviewCount}</strong>
             {proof.rating.textAfter}
-          </p>
+          </span>
+          <span className="pq-rating-link">
+            Read them on Google <span aria-hidden="true">↗</span>
+          </span>
         </a>
 
-        <div className="proof-voices">
-          {proof.voices.map((v, i) => (
-            <blockquote
-              key={v.name}
-              style={accentStyle(VOICE_COLORS[i % VOICE_COLORS.length])}
-            >
-              <p className="quote">
-                <RichText value={v.quote} />
-              </p>
-              <p className="who">
-                <span className="pip" aria-hidden="true"></span>
-                {v.name} · {v.source}
+        {first ? (
+          <figure
+            className="pq-voice pq-voice--wide"
+            style={accentStyle("dot")}
+          >
+            <blockquote>
+              <p>
+                <RichText value={first.quote} />
               </p>
             </blockquote>
-          ))}
-        </div>
-      </div>
+            <Attribution t={first} />
+          </figure>
+        ) : null}
 
-      <Marquee
-        items={proof.marqueeNames}
-        className="strip proof-strip reveal"
-        trackId="proofTrack"
-        hideStrip
-      />
+        {rest.map((v, i) => (
+          <figure
+            key={v.name}
+            className={i === 0 ? "pq-voice pq-voice--side" : "pq-voice"}
+            style={accentStyle(VOICE_COLORS[i % VOICE_COLORS.length])}
+          >
+            <blockquote>
+              <p>
+                <RichText value={v.quote} />
+              </p>
+            </blockquote>
+            <Attribution t={v} />
+          </figure>
+        ))}
+      </div>
     </section>
   );
 }

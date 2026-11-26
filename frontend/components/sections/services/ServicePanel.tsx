@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Service } from "@/types/home";
 import { accentStyle } from "@/components/ui/accent";
 import { Lines } from "@/components/ui/rich-text";
@@ -39,9 +40,14 @@ export function ServicePanel({
         <a href={service.cta.href} className="btn solid wd-cta">
           {service.cta.label}
         </a>
-        <a href={service.caseLink.href} className="wd-case-link">
+        {/* the service's own page once published; the hub until then */}
+        <Link
+          href={service.pageHref ?? service.caseLink.href}
+          className="wd-case-link"
+        >
           {service.caseLink.label}
-        </a>
+          <span className="sr-only"> {service.name}</span>
+        </Link>
       </div>
     </article>
   );

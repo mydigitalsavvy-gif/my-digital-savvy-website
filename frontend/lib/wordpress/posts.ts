@@ -20,7 +20,7 @@ import type { WPPost } from "./types";
 
 /** Fields a post card needs. Content is excluded: 21 full posts with embeds exceed the 2 MB cache limit. */
 const SUMMARY_FIELDS =
-  "id,slug,link,title,excerpt,date,modified,featured_media,categories,_links,_embedded";
+  "id,slug,link,title,excerpt,date,modified,featured_media,categories,yoast_head_json.description,_links,_embedded";
 const SUMMARY_EMBED = "wp:featuredmedia,wp:term";
 
 export function postSummary(p: WPPost): PostSummary {
@@ -32,6 +32,7 @@ export function postSummary(p: WPPost): PostSummary {
       /\s*\[(…|&hellip;|\.\.\.)\]\s*$/,
       "…"
     ),
+    description: htmlToText(p.yoast_head_json?.description) || null,
     date: p.date ?? "",
     modified: p.modified ?? null,
     image: featuredImage(p),
@@ -46,13 +47,17 @@ export async function getPost(
   const p = await getObject<WPPost>("post", entry.id, opts);
   if (!p) return null;
   const author = p._embedded?.author?.[0];
+  // Editorial parsing: images keep their place beside the text the
+  // author paired them with, and tables stay tables.
+  const parsed = htmlToBlocks(p.content?.rendered, { editorial: true });
   return {
     kind: "post",
     ...postSummary(p),
     path: entry.path,
     author: author && "name" in author && author.name ? author.name : null,
     tags: embeddedTerms(p, "post_tag"),
-    body: htmlToBlocks(p.content?.rendered).blocks,
+    body: parsed.blocks,
+    faqs: parsed.faqs,
     seo: normalizeSeo(p.yoast_head_json),
   };
 }

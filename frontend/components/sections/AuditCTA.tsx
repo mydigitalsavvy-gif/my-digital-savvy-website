@@ -2,7 +2,18 @@ import type { AuditContent } from "@/types/home";
 import { Crimson } from "@/components/ui/rich-text";
 import { LottieVisual } from "@/components/interactions/LottieVisual";
 
-export function AuditCTA({ audit }: { audit: AuditContent }) {
+/**
+ * The free-audit call to action. `lead` is an optional supporting sentence
+ * shown just above the button (the services overview passes its CMS
+ * closing line); without it the box renders exactly as before.
+ */
+export function AuditCTA({
+  audit,
+  lead,
+}: {
+  audit: AuditContent;
+  lead?: string;
+}) {
   return (
     <section className="wrap" id="audit" aria-labelledby="audit-heading">
       <div className="audit-box reveal">
@@ -21,6 +32,7 @@ export function AuditCTA({ audit }: { audit: AuditContent }) {
           <Crimson />
         </h2>
         <p className="audit-copy">{audit.copy}</p>
+        {lead ? <p className="audit-lead">{lead}</p> : null}
         <a href={audit.cta.href} className="btn solid">
           {audit.cta.label}
         </a>

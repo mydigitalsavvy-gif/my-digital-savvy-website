@@ -115,67 +115,130 @@ export function formatDate(iso: string | null | undefined) {
   return Number.isNaN(d.getTime()) ? "" : dateFmt.format(d);
 }
 
-export function PostList({ posts }: { posts: PostSummary[] }) {
+/**
+ * A post's card summary: its own meta description when it has one, else
+ * the WordPress excerpt, which is cut at a word count, so an ellipsis
+ * marks where it stops mid-sentence.
+ */
+export function postSummaryText(p: PostSummary): string {
+  if (p.description) return p.description;
+  const e = p.excerpt.trim();
+  if (!e) return "";
+  return /[.!?…"'”’)]$/.test(e) ? e : `${e}…`;
+}
+
+/** The post's topic: its first real category ("blog" is every post's catch-all). */
+function primaryCategory(p: PostSummary) {
+  return p.categories.find((c) => c.slug !== "blog") ?? null;
+}
+
+function PostMeta({ post }: { post: PostSummary }) {
+  const category = primaryCategory(post);
   return (
-    <ul className="cx-posts">
-      {posts.map((p, i) => (
-        <li className="cx-post" key={p.id}>
-          <div>
-            <div className="cx-post-meta">
-              <time className="label" dateTime={p.date}>
-                {formatDate(p.date)}
-              </time>
-              {p.categories
-                .filter((c) => c.slug !== "blog")
-                .slice(0, 1)
-                .map((c) => (
-                  <Link key={c.id} className="label" href={c.path}>
-                    {c.name}
-                  </Link>
-                ))}
-            </div>
-            <h2>
-              <Link href={p.path}>{p.title}</Link>
-            </h2>
-            {p.excerpt ? <p>{p.excerpt}</p> : null}
-          </div>
-          {p.image ? (
-            <Link
-              href={p.path}
-              className="cx-post-thumb"
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              <ContentImageFill
-                url={p.image.url}
-                alt={p.image.alt}
-                priority={i < 2}
-              />
-            </Link>
-          ) : null}
-        </li>
-      ))}
-    </ul>
+    <div className="cx-card-meta">
+      <time className="label" dateTime={post.date}>
+        {formatDate(post.date)}
+      </time>
+      {category ? (
+        <Link className="label" href={category.path}>
+          {category.name}
+        </Link>
+      ) : null}
+    </div>
   );
 }
 
-function ContentImageFill({
-  url,
-  alt,
+/**
+ * Featured images are shown whole (object-fit: contain) in a fixed 3:2
+ * frame: they're designed graphics with text running to the edges, in
+ * mixed shapes (3:2, 16:9, ~1.55:1), so cropping to one shape would cut
+ * words. The frame keeps every card the same height (no layout shift).
+ * Alt is empty: the title right beside it is the link and says the same.
+ */
+function PostImage({
+  post,
+  sizes,
   priority,
 }: {
-  url: string;
-  alt: string;
+  post: PostSummary;
+  sizes: string;
   priority: boolean;
 }) {
+  if (!post.image) return null;
   return (
-    <Image
-      src={url}
-      alt={alt}
-      fill
-      sizes="(max-width: 700px) 100vw, 220px"
-      priority={priority}
-    />
+    <Image src={post.image.url} alt="" fill sizes={sizes} priority={priority} />
+  );
+}
+
+/**
+ * Blog index and archive listing. With `featureFirst` (page 1 of the blog
+ * index) the newest post leads as a large feature; the rest form a card
+ * grid. Each card is one link (its title, stretched over the card); the
+ * category link sits above it.
+ */
+export function PostList({
+  posts,
+  featureFirst = false,
+}: {
+  posts: PostSummary[];
+  featureFirst?: boolean;
+}) {
+  const lead = featureFirst ? posts[0] : undefined;
+  const rest = lead ? posts.slice(1) : posts;
+  return (
+    <>
+      {lead ? (
+        <article className="cx-feature">
+          <div className="cx-feature-media">
+            <PostImage
+              post={lead}
+              sizes="(max-width: 900px) 100vw, 56vw"
+              priority
+            />
+          </div>
+          <div className="cx-feature-body">
+            <span className="label cx-feature-tag">Latest article</span>
+            <PostMeta post={lead} />
+            <h2 className="cx-feature-title">
+              <Link href={lead.path} className="cx-card-link">
+                {lead.title}
+              </Link>
+            </h2>
+            <p className="cx-feature-summary">{postSummaryText(lead)}</p>
+            <span className="cx-card-more" aria-hidden="true">
+              Read article →
+            </span>
+          </div>
+        </article>
+      ) : null}
+      {rest.length ? (
+        <ul className="cx-post-grid">
+          {rest.map((p, i) => (
+            <li className="cx-card" key={p.id}>
+              <div className="cx-card-media">
+                <PostImage
+                  post={p}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                  priority={!lead && i < 3}
+                />
+              </div>
+              <div className="cx-card-body">
+                <PostMeta post={p} />
+                <h2 className="cx-card-title">
+                  <Link href={p.path} className="cx-card-link">
+                    {p.title}
+                  </Link>
+                </h2>
+                <p className="cx-card-summary">{postSummaryText(p)}</p>
+                <span className="cx-card-more" aria-hidden="true">
+                  Read article →
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }
 
@@ -190,24 +253,58 @@ export function Pager({
 }) {
   if (totalPages <= 1) return null;
   const href = (n: number) => (n <= 1 ? basePath : `${basePath}page/${n}/`);
+  // Every page when there are few; otherwise first, last and the pages
+  // around the current one, with gaps between.
+  const show = new Set([1, totalPages, page - 1, page, page + 1]);
+  const items: (number | "gap")[] = [];
+  for (let n = 1; n <= totalPages; n++) {
+    if (totalPages <= 7 || show.has(n)) items.push(n);
+    else if (items[items.length - 1] !== "gap") items.push("gap");
+  }
   return (
     <nav className="cx-pager" aria-label="Pagination">
       {page > 1 ? (
-        <Link className="btn ghost" href={href(page - 1)} rel="prev">
-          ← Newer
+        <Link className="cx-pager-step" href={href(page - 1)} rel="prev">
+          <span aria-hidden="true">←</span>{" "}
+          <span className="cx-pager-word">Newer</span>
         </Link>
       ) : (
-        <span />
+        <span className="cx-pager-step is-disabled" aria-hidden="true">
+          ← <span className="cx-pager-word">Newer</span>
+        </span>
       )}
-      <span className="label">
-        Page {page} of {totalPages}
-      </span>
+      <ol className="cx-pager-pages">
+        {items.map((n, i) =>
+          n === "gap" ? (
+            <li key={`gap-${i}`} aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li key={n}>
+              {n === page ? (
+                <span aria-current="page">
+                  <span className="sr-only">Page </span>
+                  {n}
+                </span>
+              ) : (
+                <Link href={href(n)}>
+                  <span className="sr-only">Page </span>
+                  {n}
+                </Link>
+              )}
+            </li>
+          )
+        )}
+      </ol>
       {page < totalPages ? (
-        <Link className="btn ghost" href={href(page + 1)} rel="next">
-          Older →
+        <Link className="cx-pager-step" href={href(page + 1)} rel="next">
+          <span className="cx-pager-word">Older</span>{" "}
+          <span aria-hidden="true">→</span>
         </Link>
       ) : (
-        <span />
+        <span className="cx-pager-step is-disabled" aria-hidden="true">
+          <span className="cx-pager-word">Older</span> →
+        </span>
       )}
     </nav>
   );

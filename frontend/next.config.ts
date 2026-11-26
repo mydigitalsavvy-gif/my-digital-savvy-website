@@ -3,11 +3,20 @@ import type { RemotePattern } from "next/dist/shared/lib/image-config";
 import { CONTENT_REVIEW } from "./config/content-review";
 
 /**
- * WordPress hosts that may serve images: the live site today, and the
- * CMS host after cutover (WORDPRESS_API_URL / WORDPRESS_MEDIA_ORIGIN).
+ * WordPress hosts that may serve images: the live site, the CMS host, and
+ * whatever WORDPRESS_API_URL / WORDPRESS_MEDIA_ORIGIN point at.
+ *
+ * cms.mydigitalsavvy.com is listed explicitly because some static content
+ * links to it directly (the team photo in content/home.ts). Without it,
+ * a local run with no .env made next/image throw on the homepage
+ * ("hostname is not configured"), which rendered the error boundary.
  */
 function wordpressHosts(): string[] {
-  const hosts = new Set(["mydigitalsavvy.com", "www.mydigitalsavvy.com"]);
+  const hosts = new Set([
+    "mydigitalsavvy.com",
+    "www.mydigitalsavvy.com",
+    "cms.mydigitalsavvy.com",
+  ]);
   for (const raw of [
     process.env.WORDPRESS_API_URL,
     process.env.WORDPRESS_MEDIA_ORIGIN,

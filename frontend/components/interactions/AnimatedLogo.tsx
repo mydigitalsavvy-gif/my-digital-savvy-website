@@ -2,43 +2,54 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import {
+  LOGO_CANVAS,
+  LOGO_VIDEO,
+  drawLogoFrame,
+  keyLogoPixels,
+} from "./logo-key";
 
 /**
- * Port of the reference's chromaKeyLogo(): the logo video renders on a flat
- * white background, so every frame is drawn to a canvas and near-white,
- * low-saturation pixels are keyed out live, with a short feathered band.
- * The <video> is visually hidden (never display:none, which stops decoding).
- * Under reduced motion it draws one settled frame instead of looping.
+ * The animated logo (an optimized copy of /videos/MDS_Logo_Ba.mp4, see
+ * logo-key.ts). The video plays on a light
+ * gradient, so every frame is drawn to a canvas and the background is
+ * keyed out live (logo-key.ts), leaving the logo alone on the header glass
+ * or the dark footer. The <video> is visually hidden (never display:none,
+ * which stops decoding), muted, inline and looping; it starts by itself
+ * as soon as the logo is on screen.
  *
- * A static, pre-keyed copy of the settled frame (/logo-light.png,
- * /logo-dark.png — same crop, same key, same 706×160) is server-rendered
- * in the canvas's place and stays until the video is actually playing.
- * Mobile browsers don't always deliver frames (iOS Low Power Mode,
- * autoplay blocked, a slow 1.8 MB download), which used to leave an empty
- * canvas — an invisible logo. If the canvas can't read the video's
- * pixels, the static logo simply stays.
+ * A static, pre-keyed copy of the settled frame (/logo-mds-light.png,
+ * /logo-mds-dark.png — same crop, same key, same 568×168) is
+ * server-rendered in the canvas's place and stays until the video is
+ * actually playing, so there is never an empty or black box. Mobile
+ * browsers don't always deliver frames (iOS Low Power Mode, autoplay
+ * blocked, a slow download); if the canvas can't read the video's pixels,
+ * the static logo simply stays. Under reduced motion it is all there is:
+ * the video is never loaded.
  * Off screen (IntersectionObserver), the loop and the video pause, so the
- * header and footer logos only cost anything while they can be seen.
+ * header and footer logos only cost anything while they can be seen, and
+ * the footer's video isn't downloaded until it is scrolled near.
  *
- * Only the band of the frame the logo ever occupies (CROP, measured over
- * the whole 8s loop) is drawn, so the canvas holds the logo alone: it can
- * be shown much larger at the same pixel cost, with no empty margins.
+ * Only the band of the frame the logo ever occupies (LOGO_CROP) is drawn,
+ * so the canvas holds the logo alone, with no empty margins.
  *
- * `onDark` draws the reversed logo for dark backgrounds: after keying,
- * every pixel's lightness is inverted with its hue kept (navy wordmark →
- * pale blue-white, black outlines → white, the grey plate → charcoal), so
- * the cyan and the small coloured icons stay as they are.
+ * Each frame is cropped and scaled down on the GPU first (a plain canvas),
+ * so only the small result is read back for the key (reading a full frame
+ * back cost ~4x as much with the 3840px original). A frame is only keyed
+ * when the video has moved on (not on every display refresh), and at most
+ * ~30 times a second: the played copy is 30 fps, and the cap keeps any
+ * faster source from doubling the main-thread work for no visible gain at
+ * logo size.
  *
  * PERFORMANCE NOTE: while visible, per-frame getImageData on the main
  * thread is still the heaviest thing it does. The visually identical
  * fix is a pre-keyed transparent asset.
  */
 
-/** where the logo sits in the video frame, as fractions of its size */
-const CROP = { x: 0.155, y: 0.35, w: 0.727, h: 0.293 };
-/** canvas resolution: the crop at ~half the 1920×1080 source */
-const CANVAS_W = 706;
-const CANVAS_H = 160;
+const CANVAS_W = LOGO_CANVAS.width;
+const CANVAS_H = LOGO_CANVAS.height;
+/** at most ~30 keyed frames a second (the played copy's own frame rate) */
+const MIN_FRAME_MS = 31;
 
 export function AnimatedLogo({
   canvasClassName,
@@ -61,15 +72,23 @@ export function AnimatedLogo({
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return;
+    // the GPU-side crop and downscale of the 3840px frame
+    const scratch = document.createElement("canvas");
+    scratch.width = canvas.width;
+    scratch.height = canvas.height;
+    const sctx = scratch.getContext("2d");
+    if (!ctx || !sctx) return;
 
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    // Reduced motion: the static settled logo is the whole logo, and the
+    // video is never loaded (preload="none", never played).
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const W = canvas.width;
     const H = canvas.height;
     let failed = false;
     let raf: number | null = null;
+    let lastTime = -1;
+    let lastKeyedAt = -Infinity;
     video.muted = true; // React doesn't reliably reflect `muted`; play() needs it.
 
     function fallbackToStatic() {
@@ -78,76 +97,32 @@ export function AnimatedLogo({
       setLive(false);
     }
 
+    /** true when a new frame was keyed into the canvas */
     function keyFrame() {
-      if (failed || !video || !ctx) return false;
+      if (failed || !video || !ctx || !sctx) return false;
+      // nothing new to draw: no frame yet, the same frame as last time, or
+      // too soon after the last one
+      const now = performance.now();
+      if (
+        video.readyState < 2 ||
+        video.currentTime === lastTime ||
+        now - lastKeyedAt < MIN_FRAME_MS
+      )
+        return false;
       try {
-        const vw = video.videoWidth || 1920;
-        const vh = video.videoHeight || 1080;
+        drawLogoFrame(sctx, video, W, H);
         ctx.clearRect(0, 0, W, H);
-        ctx.drawImage(
-          video,
-          vw * CROP.x,
-          vh * CROP.y,
-          vw * CROP.w,
-          vh * CROP.h,
-          0,
-          0,
-          W,
-          H
-        );
+        ctx.drawImage(scratch, 0, 0);
         const frame = ctx.getImageData(0, 0, W, H);
-        const d = frame.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i],
-            g = d[i + 1],
-            b = d[i + 2];
-          const lo = Math.min(r, g, b),
-            hi = Math.max(r, g, b);
-          const neutral = hi - lo < 18;
-          const bright = (r + g + b) / 3;
-          if (neutral && bright > 224) {
-            d[i + 3] = 0;
-            continue;
-          }
-          if (neutral && bright > 194)
-            d[i + 3] = Math.round(255 * (1 - (bright - 194) / (224 - 194)));
-          if (onDark) {
-            // HSL lightness L → 1 − L with hue and saturation kept: one
-            // shift of all three channels (clamped by the array)
-            const s = 255 - hi - lo;
-            d[i] = r + s;
-            d[i + 1] = g + s;
-            d[i + 2] = b + s;
-          }
-        }
+        keyLogoPixels(frame.data, W, H, onDark);
         ctx.putImageData(frame, 0, 0);
+        lastTime = video.currentTime;
+        lastKeyedAt = now;
         return true;
       } catch {
         fallbackToStatic();
         return false;
       }
-    }
-
-    const cleanups: (() => void)[] = [];
-
-    if (reduce) {
-      const settle = () => {
-        video.currentTime = Math.min(7, video.duration || 7);
-        const once = () => {
-          video.removeEventListener("seeked", once);
-          if (keyFrame()) setLive(true);
-        };
-        video.addEventListener("seeked", once);
-        cleanups.push(() => video.removeEventListener("seeked", once));
-      };
-      if (video.readyState >= 1 && video.duration) settle();
-      else {
-        video.addEventListener("loadedmetadata", settle, { once: true });
-        cleanups.push(() =>
-          video.removeEventListener("loadedmetadata", settle)
-        );
-      }
-      return () => cleanups.forEach((fn) => fn());
     }
 
     // only runs while the video plays, so its first keyed frame is the
@@ -242,19 +217,20 @@ export function AnimatedLogo({
 
   return (
     <>
+      {/* loaded only when it is about to play (on screen, motion allowed) */}
       <video
         ref={videoRef}
         id={videoId}
         className="logo-source-video"
-        src="/logo-animation.mp4"
+        src={LOGO_VIDEO.src}
         muted
         loop
         playsInline
-        preload="auto"
+        preload="none"
       />
       {live ? null : (
         <Image
-          src={onDark ? "/logo-dark.png" : "/logo-light.png"}
+          src={onDark ? "/logo-mds-dark.png" : "/logo-mds-light.png"}
           alt="My Digital Savvy"
           className={canvasClassName}
           width={CANVAS_W}

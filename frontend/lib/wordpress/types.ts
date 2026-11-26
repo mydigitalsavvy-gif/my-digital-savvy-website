@@ -133,16 +133,49 @@ export interface WPPathFields {
 
 export interface WPService extends WPObject {
   acf?: WPPathFields & {
-    hero?: { headline?: string; intro?: string; image?: WPImageField } | false;
+    hero?:
+      | {
+          /** Optional H1 service-name line; empty = post title. */
+          title?: string;
+          headline?: string;
+          intro?: string;
+          image?: WPImageField;
+        }
+      | false;
+    /** Heading of the "Read the full overview" panel. */
+    overview_heading?: string;
     short_description?: string;
     long_description?: string;
     benefits?: { title: string; body: string; image?: WPImageField }[] | false;
-    process?: { title: string; body: string }[] | false;
+    process?:
+      { title: string; body: string; when?: string; you?: string }[] | false;
+    process_heading?: string;
+    process_intro?: string;
+    process_shape?: string;
+    process_note?: string;
     faqs?: { question: string; answer: string }[] | false;
     related_case_studies?: Rel[] | false;
     industries?: Rel[] | false;
-    cta?: { label?: string; url?: string } | false;
+    cta?:
+      { label?: string; url?: string; heading?: string; body?: string } | false;
     catalogue_slug?: string;
+    challenge_heading?: string;
+    challenge_signs?: { sign: string }[] | false;
+    approach?:
+      | {
+          heading?: string;
+          intro?: string;
+          pillars?: { title: string; body: string }[] | false;
+        }
+      | false;
+    tools?: { name: string; logo?: WPImageField }[] | false;
+    /** "The business challenge" section body (rich text). */
+    challenge?: string;
+    /** "Who it's for" cards. */
+    audience?: { title: string; body: string }[] | false;
+    /** Related services shown near the end of the page, in order, each with its own reason. */
+    related_services?:
+      { service: Rel | false | null; reason?: string }[] | false;
   };
 }
 

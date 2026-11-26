@@ -12,7 +12,8 @@ export function Hero({ hero }: { hero: HeroContent }) {
       <HeroVisual />
       <div className="eyebrow reveal">
         <span className="pip" aria-hidden="true"></span>
-        <span className="label">{hero.eyebrow}</span>
+        {/* shown with its own capitalisation, not the uppercase label style */}
+        <span className="label hero-eyebrow-text">{hero.eyebrow}</span>
       </div>
 
       <h1 className="display reveal">

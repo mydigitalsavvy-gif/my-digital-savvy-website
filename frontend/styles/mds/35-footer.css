@@ -1,0 +1,68 @@
+/* ── SITE FOOTER: brand, services, pages, contact ─────────────────────
+   Replaces the single row of 16-footer.css / 29-footer-brand.css (logo,
+   copyright, social, tagline), which now sit in the bottom bar. Scoped to
+   .site-footer so no other <footer> element is affected. */
+footer.site-footer {
+  display: block;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding-top: clamp(48px, 6vw, 88px);
+  padding-bottom: 22px;
+}
+.sf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 4vw, 64px);
+}
+.sf-logo { display: inline-flex; }
+.sf-brand p {
+  margin: 18px 0 24px;
+  max-width: 34ch;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ash);
+}
+.sf-col h2 { margin-bottom: 18px; }
+.sf-col ul { list-style: none; }
+.sf-col li + li { margin-top: 10px; }
+.sf-col a {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ash);
+  transition: color 0.2s;
+}
+.sf-col a:hover, .sf-col a:focus-visible { color: var(--ink); }
+.sf-col a:focus-visible { outline: 2px solid var(--dot); outline-offset: 3px; }
+.sf-contact li + li { margin-top: 16px; }
+.sf-contact a { color: var(--ink); display: inline-block; }
+.sf-contact a:hover { color: var(--dot); }
+.sf-k {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.sf-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 1000px) {
+  .sf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  /* brand and contact full width; services and pages side by side */
+  .sf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .sf-brand, .sf-contact { grid-column: 1 / -1; }
+  .sf-col a { font-size: 13.5px; }
+  .sf-bottom { flex-direction: column; align-items: flex-start; }
+}

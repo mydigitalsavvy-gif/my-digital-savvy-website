@@ -29,6 +29,7 @@ export function ArchiveView({
       path: `${model.basePath}page/${model.list.page}/`,
     });
 
+  const { total, page, totalPages } = model.list;
   return (
     <>
       <JsonLd
@@ -36,11 +37,21 @@ export function ArchiveView({
           crumbs.map((c) => ({ name: c.name, url: absoluteUrl(c.path) }))
         )}
       />
-      <main>
-        <PageHero crumbs={crumbs} eyebrow={model.label} heading={model.title} />
-        <section className="wrap cx-section" aria-label="Posts">
+      <main className="cx-blog">
+        <PageHero crumbs={crumbs} eyebrow={model.label} heading={model.title}>
+          {total ? (
+            <p className="label cx-archive-meta">
+              {total} {total === 1 ? "article" : "articles"}
+              {totalPages > 1 ? ` · Page ${page} of ${totalPages}` : ""}
+            </p>
+          ) : null}
+        </PageHero>
+        <section className="wrap cx-section cx-archive" aria-label="Posts">
           {model.list.posts.length ? (
-            <PostList posts={model.list.posts} />
+            <PostList
+              posts={model.list.posts}
+              featureFirst={model.kind === "blog-index" && page === 1}
+            />
           ) : (
             <p className="hero-sub">No posts published yet.</p>
           )}

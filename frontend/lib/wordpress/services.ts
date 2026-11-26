@@ -60,6 +60,20 @@ async function fromServiceType(
     relIds(f.industries),
     opts
   );
+  // Related services keep their editor order and per-row reason. A row
+  // whose service isn't published (or no longer exists) is dropped.
+  const relatedRows = (f.related_services || [])
+    .map((r) => ({ id: relIds(r?.service)[0] ?? 0, reason: r?.reason }))
+    .filter((r) => r.id > 0);
+  const relatedById = new Map(
+    (
+      await getObjects<WPService>(
+        "service",
+        relatedRows.map((r) => r.id),
+        opts
+      )
+    ).map((s) => [s.id, s])
+  );
   return {
     kind: "service",
     id: svc.id,
@@ -84,6 +98,8 @@ async function fromServiceType(
     process: (f.process || []).map((p) => ({
       title: htmlToText(p.title),
       body: htmlToBlocks(p.body).blocks,
+      when: p.when ? htmlToText(p.when) : undefined,
+      you: p.you ? htmlToText(p.you) : undefined,
     })),
     body: htmlToBlocks(f.long_description ?? svc.content?.rendered).blocks,
     faqs: faqsFromFields(f.faqs),
@@ -99,7 +115,62 @@ async function fromServiceType(
     catalogueSlug: f.catalogue_slug || entry.catalogueSlug,
     seo: normalizeSeo(svc.yoast_head_json),
     source: "structured",
+    challenge: htmlToBlocks(f.challenge)
+      .blocks.filter((b) => b.type === "paragraph")
+      .map((b) => (b.type === "paragraph" ? inlineText(b.content) : ""))
+      .filter(Boolean),
+    audience: (f.audience || [])
+      .map((a) => ({ title: htmlToText(a.title), body: htmlToText(a.body) }))
+      .filter((a) => a.title),
+    relatedServices: relatedRows
+      .map((r) => ({
+        slug: relatedById.get(r.id)?.acf?.catalogue_slug || "",
+        reason: textOrNull(r.reason),
+      }))
+      .filter((r) => r.slug),
+    displayTitle: textOrNull(hero.title),
+    overviewHeading: textOrNull(f.overview_heading),
+    challengeHeading: textOrNull(f.challenge_heading),
+    challengeSigns: (f.challenge_signs || [])
+      .map((s) => htmlToText(s.sign))
+      .filter(Boolean),
+    approach: f.approach
+      ? {
+          heading: textOrNull(f.approach.heading),
+          intro: textOrNull(f.approach.intro),
+          pillars: (f.approach.pillars || [])
+            .map((p) => ({
+              title: htmlToText(p.title),
+              body: htmlToText(p.body),
+            }))
+            .filter((p) => p.title),
+        }
+      : null,
+    processMeta: {
+      heading: textOrNull(f.process_heading),
+      intro: textOrNull(f.process_intro),
+      shape: textOrNull(f.process_shape),
+      note: textOrNull(f.process_note),
+    },
+    tools: (
+      await Promise.all(
+        (f.tools || []).map(async (t) => ({
+          name: htmlToText(t.name),
+          image: (await imageField(t.logo)) ?? null,
+        }))
+      )
+    ).filter((t) => t.name),
+    ctaContent: {
+      heading: f.cta ? textOrNull(f.cta.heading) : null,
+      body: f.cta ? textOrNull(f.cta.body) : null,
+    },
   };
+}
+
+/** "" / undefined / tags-only → null, so empty WordPress fields never blank out fallback copy. */
+function textOrNull(value: string | undefined | null): string | null {
+  const t = value ? htmlToText(value) : "";
+  return t ? t : null;
 }
 
 /* ── legacy: existing Elementor page ─────────────────────────────── */
@@ -144,6 +215,18 @@ function fromLegacyPage(entry: PathEntry, page: WPPage): ServicePageModel {
     catalogueSlug: entry.catalogueSlug,
     seo: normalizeSeo(page.yoast_head_json),
     source: "legacy",
+    // Elementor pages have no fields for these sections.
+    challenge: [],
+    audience: [],
+    relatedServices: [],
+    displayTitle: null,
+    overviewHeading: null,
+    challengeHeading: null,
+    challengeSigns: [],
+    approach: null,
+    processMeta: { heading: null, intro: null, shape: null, note: null },
+    tools: [],
+    ctaContent: { heading: null, body: null },
   };
 }
 

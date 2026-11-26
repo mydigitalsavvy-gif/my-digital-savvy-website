@@ -5,7 +5,7 @@ import { getPageSeo, getPathIndex, listPosts } from "@/lib/wordpress";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Hero } from "@/components/sections/Hero";
-import { Marquee } from "@/components/sections/Marquee";
+import { ClientLogoMarquee } from "@/components/sections/ClientLogoMarquee";
 import { Results } from "@/components/sections/Results";
 import { ServicesSection } from "@/components/sections/services/ServicesSection";
 import { Industries } from "@/components/sections/Industries";
@@ -54,12 +54,9 @@ export default async function HomePage() {
       <JsonLd data={buildLocalBusinessSchema()} />
       <main>
         <Hero hero={c.hero} />
-        <Marquee
-          items={c.clients}
-          className="strip client-strip reveal"
-          trackId="track"
-          ariaLabel="Some of our clients"
-        />
+        {/* The one client marquee: the supplied logos. It replaces the
+            earlier name-only client strip. */}
+        <ClientLogoMarquee />
         <Results results={c.results} />
         <ServicesSection services={c.services} />
         <Industries industries={c.industries} />

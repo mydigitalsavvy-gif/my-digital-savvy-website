@@ -10,23 +10,19 @@ import {
 import type { PopupContent } from "@/types/home";
 import { Lines } from "@/components/ui/rich-text";
 import { track } from "@/lib/analytics/track";
+import {
+  auditMessage,
+  enquiryDone,
+  markEnquiryDone,
+  whatsappUrl,
+} from "@/lib/enquiry";
 
-const DONE_KEY = "mds_consult_done";
 const DISMISS_KEY = "mds_consult_dismissed";
 
 const store = {
-  isDone: () => {
-    try {
-      return localStorage.getItem(DONE_KEY) === "1";
-    } catch {
-      return false;
-    }
-  },
-  markDone: () => {
-    try {
-      localStorage.setItem(DONE_KEY, "1");
-    } catch {}
-  },
+  // shared with the Contact page form (lib/enquiry.ts)
+  isDone: enquiryDone,
+  markDone: markEnquiryDone,
   wasDismissed: () => {
     try {
       return sessionStorage.getItem(DISMISS_KEY) === "1";
@@ -148,8 +144,10 @@ export function ConsultPopup({ popup }: { popup: PopupContent }) {
       setNote("Please add your name and number.");
       return;
     }
-    const msg = `Hi, I'm ${name}. I'd like a free audit call about ${need}. My number: ${phone}`;
-    const url = `https://wa.me/${popup.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    const url = whatsappUrl(
+      popup.whatsappNumber,
+      auditMessage(name, need, phone)
+    );
     track("whatsapp_lead_handoff", { need });
     store.markDone();
     window.open(url, "_blank", "noopener");

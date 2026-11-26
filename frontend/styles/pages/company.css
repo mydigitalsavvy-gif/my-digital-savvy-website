@@ -1,0 +1,359 @@
+/* ── ABOUT AND CONTACT PAGES (co-) + CONTACT ENQUIRY FORM (enq-) ──────
+   Same tokens and type treatments as the rest of the site. The homepage
+   sections reused on /about/ (About, Think, Process, Industries) keep
+   their own styles. */
+
+.co-hero h1 {
+  max-width: 16ch;
+}
+
+/* about: what we do, grouped */
+.co-cap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 44px);
+}
+.co-cap-group h3 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.co-cap-group > p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ash);
+  margin-bottom: 14px;
+  min-height: 4.8em;
+}
+.co-cap-group ul {
+  list-style: none;
+}
+.co-cap-group li a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: color 0.2s;
+}
+.co-cap-group li a:hover {
+  color: var(--c);
+}
+.co-cap-num {
+  min-width: 18px;
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--c);
+}
+/* its own line under the service name, aligned with the name */
+.co-cap-cat {
+  flex-basis: 100%;
+  padding-left: 28px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+@media (max-width: 1100px) {
+  .co-cap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* about: where we work */
+.co-where {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+}
+.co-where-copy p {
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.65;
+  color: var(--ink);
+  max-width: 44ch;
+}
+.co-where-copy p + p {
+  margin-top: 0.9em;
+  color: var(--ash);
+}
+.co-where-copy a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--dot);
+}
+.co-office {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.co-office .label {
+  display: block;
+  margin-bottom: 10px;
+}
+.co-office p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.co-map-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dot);
+}
+
+/* contact: ways to reach us */
+.co-ways {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 32px);
+}
+.co-ways li {
+  padding-top: 18px;
+  border-top: 2px solid var(--rule);
+  transition: border-color 0.25s;
+}
+.co-ways li:hover {
+  border-top-color: var(--dot);
+}
+.co-ways .label {
+  display: block;
+  margin-bottom: 10px;
+}
+.co-ways a {
+  display: inline-block;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-weight: 600;
+  font-size: clamp(16px, 1.5vw, 19px);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  transition: color 0.2s;
+}
+.co-ways a:hover {
+  color: var(--dot);
+}
+.co-ways p {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ash);
+}
+
+/* contact: the enquiry */
+.co-enquiry-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+}
+.co-enquiry-intro .label {
+  display: block;
+  margin-bottom: 14px;
+}
+.co-enquiry-intro h2 {
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  max-width: 12ch;
+  margin-bottom: 18px;
+}
+.co-enquiry-intro > p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ash);
+  max-width: 42ch;
+}
+.co-offices {
+  display: grid;
+  gap: 18px;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+.co-offices .label {
+  display: block;
+  margin-bottom: 6px;
+}
+.co-offices a {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  transition: color 0.2s;
+}
+.co-offices a:hover {
+  color: var(--dot);
+}
+
+.enq {
+  border: 1px solid var(--rule);
+  background: var(--paper-hi);
+  padding: clamp(20px, 3vw, 36px);
+}
+.enq-help {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ash);
+  margin-bottom: 20px;
+}
+.enq-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.enq-field {
+  display: block;
+  margin-bottom: 16px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.enq-field > span,
+.enq-field > legend {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+/* text fields only: the service chips' checkboxes stay .sr-only */
+.enq-field input:not([type="checkbox"]),
+.enq-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 15px;
+}
+.enq-field textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.enq-field input:not([type="checkbox"]):focus-visible,
+.enq-field textarea:focus-visible {
+  outline: 2px solid var(--dot);
+  outline-offset: 2px;
+}
+.enq-field [aria-invalid="true"] {
+  border-color: var(--destructive, #ff5c5c);
+}
+.enq-err {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--destructive, #ff5c5c);
+}
+.enq-needs .mds-services-list {
+  max-height: none;
+}
+.enq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.enq-note {
+  min-height: 1.2em;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--dot);
+}
+
+/* contact: careers and partnerships */
+.co-other {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.co-other li {
+  padding: clamp(22px, 2.6vw, 32px);
+  border: 1px solid var(--rule);
+}
+.co-other h3 {
+  font-family:
+    var(--font-inter),
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.co-other p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ash);
+  margin-bottom: 18px;
+}
+.co-other p a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--dot);
+}
+
+@media (max-width: 1000px) {
+  .co-cap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-where {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-where-copy {
+    grid-column: 1 / -1;
+  }
+  .co-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-enquiry-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .co-cap,
+  .co-where,
+  .co-ways,
+  .co-other,
+  .enq-row {
+    grid-template-columns: 1fr;
+  }
+  .co-cap-group > p {
+    min-height: 0;
+  }
+}

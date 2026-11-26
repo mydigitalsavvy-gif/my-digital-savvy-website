@@ -18,8 +18,11 @@ import {
 import { buildMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/site";
 import { blocksToText, inlinesToText, summarize } from "@/lib/content/text";
+import { getServiceDetail } from "@/lib/content/service-landing";
+import { SERVICE_OVERVIEW_PATH } from "@/content/services-overview";
 import { ServiceView } from "@/components/content/views/ServiceView";
 import { LocationView } from "@/components/content/views/LocationView";
+import { ServicesOverview } from "@/components/sections/services/ServicesOverview";
 import { PostView } from "@/components/content/views/PostView";
 import { ArchiveView } from "@/components/content/views/ArchiveView";
 import {
@@ -84,6 +87,10 @@ export async function renderEntry(
       return model ? <ServiceView model={model} /> : null;
     }
     case "location": {
+      // The established services overview URL shows the services overview
+      // (one implementation, shared with /services/). Its metadata still
+      // comes from WordPress/Yoast like any other page (entryMetadata).
+      if (entry.path === SERVICE_OVERVIEW_PATH) return <ServicesOverview />;
       const model = await getLocationPage(entry, opts);
       return model ? <LocationView model={model} /> : null;
     }
@@ -143,10 +150,17 @@ async function yoastEntryMetadata(
   switch (entry.kind) {
     case "service": {
       const m = await getServicePage(entry, opts);
+      // Yoast wins; the reviewed repository copy only fills a missing title/description.
+      const fallback = getServiceDetail(
+        m?.catalogueSlug ?? entry.catalogueSlug
+      )?.seo;
       return buildMetadata(m?.seo ?? null, {
         ...base,
+        title: fallback?.title ?? base.title,
         description:
-          m?.shortDescription ?? summarize(inlinesToText(m?.heroIntro ?? [])),
+          m?.shortDescription ??
+          fallback?.description ??
+          summarize(inlinesToText(m?.heroIntro ?? [])),
         image: m?.heroImage,
       });
     }

@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 import type { Link, NavContent, Service } from "@/types/home";
+import {
+  NAV_DRAWER_MAX_WIDTH,
+  useActiveHref,
+  type NavMatch,
+} from "./nav-active";
 
 /**
  * Hamburger + full-screen drawer + Services accordion. Renders the burger
@@ -17,15 +24,21 @@ export function MobileNav({
   nav,
   services,
   servicesHref,
+  match,
 }: {
   nav: NavContent;
   services: Service[];
   servicesHref: string;
+  match: NavMatch;
 }) {
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const isActive = useActiveHref(match);
+  const pathname = usePathname();
+  const isExact = (href: string) =>
+    (pathname.endsWith("/") ? pathname : `${pathname}/`) === href;
 
   const close = useCallback(() => {
     setOpen(false);
@@ -60,7 +73,7 @@ export function MobileNav({
       }
     };
     const onResize = () => {
-      if (window.innerWidth > 860 && open) close();
+      if (window.innerWidth > NAV_DRAWER_MAX_WIDTH && open) close();
     };
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -71,9 +84,13 @@ export function MobileNav({
   }, [open, close]);
 
   const item = (link: Link) => (
-    <a href={link.href} onClick={close}>
+    <NextLink
+      href={link.href}
+      onClick={close}
+      aria-current={isActive(link.href) ? "page" : undefined}
+    >
       {link.label}
-    </a>
+    </NextLink>
   );
 
   return (
@@ -123,42 +140,66 @@ export function MobileNav({
         <div className="mobile-nav-links">
           {item(nav.links.home)}
           <div className="mobile-nav-group">
-            <button
-              className="mobile-nav-toggle"
-              id="mobileServicesToggle"
-              type="button"
-              aria-expanded={servicesOpen ? "true" : "false"}
-              aria-controls="mobileServicesPanel"
-              onClick={() => setServicesOpen((v) => !v)}
-            >
-              {nav.links.services.label}
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
+            {/* Split row, same as desktop: the word opens /services/, the
+                chevron expands the list of all nine services. */}
+            <div className="mobile-nav-split">
+              {item(nav.links.services)}
+              <button
+                className="mobile-nav-toggle"
+                id="mobileServicesToggle"
+                type="button"
+                aria-expanded={servicesOpen ? "true" : "false"}
+                aria-controls="mobileServicesPanel"
+                aria-label={
+                  servicesOpen
+                    ? "Hide the list of services"
+                    : "Show the list of services"
+                }
+                onClick={() => setServicesOpen((v) => !v)}
               >
-                <path
-                  d="M6 9l6 6 6-6"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 9l6 6 6-6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
             <div
               className={
                 servicesOpen ? "mobile-nav-panel is-open" : "mobile-nav-panel"
               }
               id="mobileServicesPanel"
+              inert={!servicesOpen}
             >
               {services.map((s) => (
-                <a key={s.slug} href={servicesHref} onClick={close}>
+                <NextLink
+                  key={s.slug}
+                  href={s.pageHref ?? servicesHref}
+                  onClick={close}
+                  aria-current={
+                    s.pageHref && isExact(s.pageHref) ? "page" : undefined
+                  }
+                >
                   {s.name}
-                </a>
+                </NextLink>
               ))}
+              <NextLink
+                href={servicesHref}
+                onClick={close}
+                className="mobile-nav-all"
+              >
+                View all services →
+              </NextLink>
             </div>
           </div>
           {item(nav.links.about)}

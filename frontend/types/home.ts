@@ -107,11 +107,21 @@ export interface Service {
   cta: Link;
   caseLink: Link;
   icon: ServiceIcon;
+  /**
+   * Canonical URL of this service's own page. Set in content/home.ts to the
+   * verified route (the nine pages in config/legacy-pages.ts), so every
+   * service link points at its own page even when WordPress can't be
+   * reached. The WordPress path index (lib/content/home.ts) still replaces
+   * it when it reports a different published path. Links fall back to the
+   * /services/ hub only when no page is known.
+   */
+  pageHref?: string;
 }
 
 export interface ServicesContent {
   heading: string;
-  label: string;
+  /** Optional small label above the heading. */
+  label?: string;
   menuHref: string;
   items: Service[];
 }
@@ -175,12 +185,14 @@ export interface AboutContent {
   heading: string;
   label: string;
   lead: string;
-  /** CONFIRM: flagged in the reference as needing verification before launch. */
-  pullValue: string;
-  pullSuffix: string;
-  pullLabelLines: string[];
+  /** How the agency works with a business (second paragraph). */
+  approach: string;
   note: RichText;
+  /** Internal links under the copy (About page, services). */
+  links: Link[];
   team: TeamImage[];
+  /** Caption under the team photos; one line for all of them. */
+  teamCaption?: string;
 }
 
 export interface BlogPreviewContent {
@@ -216,7 +228,6 @@ export interface ProofContent {
     textAfter: string;
   };
   voices: Testimonial[];
-  marqueeNames: string[];
 }
 
 export interface WhyContent {
@@ -249,6 +260,8 @@ export interface FooterContent {
   copyright: string;
   social: Link[];
   tagline: string;
+  /** One-line description beside the footer logo. */
+  blurb: string;
 }
 
 export interface PopupContent {

@@ -138,7 +138,7 @@ export async function CaseStudyView({ model }: { model: CaseStudyModel }) {
         <AuditCTA
           audit={{
             ...home.audit,
-            cta: { ...home.audit.cta, href: "/#contact" },
+            cta: { ...home.audit.cta, href: "/contact/#contact" },
           }}
         />
       </main>
@@ -204,7 +204,7 @@ export async function IndustryView({ model }: { model: IndustryModel }) {
         <AuditCTA
           audit={{
             ...home.audit,
-            cta: { ...home.audit.cta, href: "/#contact" },
+            cta: { ...home.audit.cta, href: "/contact/#contact" },
           }}
         />
       </main>

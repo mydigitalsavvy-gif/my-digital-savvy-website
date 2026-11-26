@@ -33,6 +33,12 @@ export function blocksToText(blocks: ContentBlock[]): string {
             .join(" ");
         case "image":
           return "";
+        case "media":
+          return blocksToText([...b.lead, ...b.content]);
+        case "table":
+          return [...(b.head ? [b.head] : []), ...b.rows]
+            .map((row) => row.map(inlinesToText).join(" · "))
+            .join("; ");
         case "cards":
           return b.items
             .map((c) =>

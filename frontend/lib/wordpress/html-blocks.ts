@@ -66,7 +66,20 @@ export interface ParsedContent {
   faqs: Faq[];
 }
 
-export function htmlToBlocks(html: string | null | undefined): ParsedContent {
+export interface ParseOptions {
+  /**
+   * Blog articles: keep the author's layout where it carries meaning. An
+   * Elementor row with an image in one column and text in the other
+   * becomes a "media" block, and tables stay tables. Off everywhere else,
+   * so other pages convert exactly as before.
+   */
+  editorial?: boolean;
+}
+
+export function htmlToBlocks(
+  html: string | null | undefined,
+  options: ParseOptions = {}
+): ParsedContent {
   if (!html || !html.trim()) return { blocks: [], faqs: [] };
   const root = parse(html, {
     comment: false,
@@ -81,7 +94,7 @@ export function htmlToBlocks(html: string | null | undefined): ParsedContent {
 
   const faqs: Faq[] = [];
   const blocks: ContentBlock[] = [];
-  walk(root, blocks, faqs);
+  walk(root, blocks, faqs, options);
   return { blocks: tidy(blocks), faqs };
 }
 
@@ -116,13 +129,108 @@ function isInlineRunNode(n: Node): boolean {
   );
 }
 
-function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
+/**
+ * The columns of an Elementor row: flexbox child containers (boxed or full
+ * width) or legacy section columns. Null unless the row holds nothing but
+ * columns, so no content outside them can be skipped. In this content
+ * every container with two or more child containers is laid out as a row
+ * (verified against each post's Elementor CSS).
+ */
+function rowColumns(el: HTMLElement): HTMLElement[] | null {
+  const cls = el.getAttribute("class") ?? "";
+  let holder: HTMLElement | null = null;
+  if (/(^|\s)e-con(\s|$)/.test(cls)) {
+    holder = el.querySelector(":scope > .e-con-inner") ?? el;
+  } else if (/(^|\s)elementor-section(\s|$)/.test(cls)) {
+    holder = el.querySelector(":scope > .elementor-container");
+  }
+  if (!holder) return null;
+  const kids = holder.childNodes.filter(
+    (n) => n.nodeType === NodeType.ELEMENT_NODE || n.text.trim()
+  ) as HTMLElement[];
+  const isColumn = (k: HTMLElement) =>
+    k.nodeType === NodeType.ELEMENT_NODE &&
+    /(^|\s)(e-con|elementor-column)(\s|$)/.test(k.getAttribute("class") ?? "");
+  return kids.length >= 2 && kids.every(isColumn) ? kids : null;
+}
+
+/**
+ * An Elementor row as a media block: exactly two columns with content, one
+ * holding a single image (optionally under headings), the other holding
+ * text and no image. Anything else returns the columns' blocks in order,
+ * exactly as the plain walk would.
+ */
+function rowToBlocks(
+  columns: HTMLElement[],
+  faqs: Faq[],
+  opts: ParseOptions
+): ContentBlock[] {
+  const parsed = columns.map((c) => {
+    const blocks: ContentBlock[] = [];
+    walk(c, blocks, faqs, opts);
+    return blocks;
+  });
+  const flat = parsed.flat();
+  const filled = parsed
+    .map((blocks, i) => ({ blocks, i }))
+    .filter((c) => c.blocks.length);
+  if (filled.length !== 2) return flat;
+  const isImageColumn = (bs: ContentBlock[]) =>
+    bs.filter((b) => b.type === "image").length === 1 &&
+    bs.every((b) => b.type === "image" || b.type === "heading") &&
+    bs[bs.length - 1].type === "image";
+  const img = filled.find((c) => isImageColumn(c.blocks));
+  const text = filled.find((c) => c !== img);
+  if (
+    !img ||
+    !text ||
+    text.blocks.some((b) => b.type === "image" || b.type === "media") ||
+    !text.blocks.some((b) => b.type === "paragraph" || b.type === "list")
+  )
+    return flat;
+  const image = img.blocks[img.blocks.length - 1];
+  if (image.type !== "image") return flat;
+  return [
+    {
+      type: "media",
+      lead: tidy(img.blocks.slice(0, -1)),
+      image: image.image,
+      caption: image.caption,
+      imageSide: img.i < text.i ? "start" : "end",
+      content: tidy(text.blocks),
+    },
+  ];
+}
+
+function tableToBlock(el: HTMLElement): ContentBlock | null {
+  const rows = el.querySelectorAll("tr");
+  if (!rows.length) return null;
+  const cells = (tr: HTMLElement) =>
+    tr.querySelectorAll(":scope > th, :scope > td").map((c) => inlines(c));
+  const headRow =
+    el.querySelector("thead tr") ??
+    (rows[0].querySelectorAll(":scope > td").length === 0 ? rows[0] : null);
+  const body = rows.filter((r) => r !== headRow).map(cells);
+  if (!body.length && !headRow) return null;
+  return {
+    type: "table",
+    head: headRow ? cells(headRow) : null,
+    rows: body,
+  };
+}
+
+function walk(
+  node: HTMLElement,
+  out: ContentBlock[],
+  faqs: Faq[],
+  opts: ParseOptions = {}
+) {
   // Loose text and inline elements directly inside a block (common in
   // custom-HTML sections) form one paragraph, keeping links and emphasis.
   let run: Node[] = [];
   const flush = () => {
     if (!run.length) return;
-    const content = trimInlines(mergeText(run.flatMap(inlineNode)));
+    const content = inlineRun(run);
     run = [];
     if (hasText(content)) out.push({ type: "paragraph", content });
   };
@@ -137,6 +245,15 @@ function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
     const el = child as HTMLElement;
     const tag = el.rawTagName?.toLowerCase() ?? "";
     const cls = el.getAttribute("class") ?? "";
+
+    // Blog articles: an Elementor row keeps an image beside its text.
+    if (opts.editorial) {
+      const columns = rowColumns(el);
+      if (columns) {
+        out.push(...rowToBlocks(columns, faqs, opts));
+        continue;
+      }
+    }
 
     // Elementor image-box / icon-box → feature cards; consecutive boxes form one group
     if (
@@ -161,11 +278,15 @@ function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
       if (steps.length) out.push({ type: "steps", items: steps });
       continue;
     }
-    // Accordions / toggles / <details> → FAQs
+    // Accordions / toggles / <details> / Yoast FAQ blocks → FAQs
     if (
       cls.includes("elementor-widget-n-accordion") ||
       cls.includes("elementor-widget-accordion") ||
-      cls.includes("elementor-widget-toggle")
+      cls.includes("elementor-widget-toggle") ||
+      cls.includes("e-n-accordion") ||
+      cls.includes("wp-block-yoast-faq-block") ||
+      cls.includes("schema-faq") ||
+      tag === "details"
     ) {
       faqs.push(...accordionToFaqs(el));
       continue;
@@ -181,7 +302,7 @@ function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
       el.querySelector("h1,h2,h3,h4,h5,h6,p,div,article,ul,ol,img")
     ) {
       const inner: ContentBlock[] = [];
-      walk(el, inner, faqs);
+      walk(el, inner, faqs, opts);
       const link = resolveLink(el.getAttribute("href"));
       const target = inner.find(
         (b) => b.type === "heading" || b.type === "paragraph"
@@ -198,6 +319,15 @@ function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
     }
 
     if (tag in HEADING) {
+      const headingText = collapse(el.text);
+      const isFaqHeading =
+        /^faqs?(\s*:.*)?$/i.test(headingText) ||
+        /^frequently\s+asked\s+questions?(\s*:.*)?$/i.test(headingText);
+      if (isFaqHeading) {
+        // Standalone FAQ heading: genuine questions are handled by <Faqs>,
+        // while empty/orphan CMS headings without content are dropped.
+        continue;
+      }
       const content = inlines(el);
       if (hasText(content))
         out.push({
@@ -217,6 +347,15 @@ function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
       const content = inlines(el);
       if (hasText(content)) out.push({ type: "paragraph", content });
       continue;
+    }
+    // An <ol> whose every item opens with a heading is an ordered process:
+    // how structured fields store steps (html-serialize.ts stepsToHtml).
+    if (tag === "ol") {
+      const steps = headedListToSteps(el);
+      if (steps) {
+        out.push({ type: "steps", items: steps });
+        continue;
+      }
     }
     if (tag === "ul" || tag === "ol") {
       const items = el
@@ -246,6 +385,11 @@ function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
       continue;
     }
     if (tag === "table") {
+      if (opts.editorial) {
+        const table = tableToBlock(el);
+        if (table) out.push(table);
+        continue;
+      }
       // Tables flatten to one paragraph per row; rare in this content.
       el.querySelectorAll("tr").forEach((tr) => {
         const text = collapse(
@@ -260,7 +404,7 @@ function walk(node: HTMLElement, out: ContentBlock[], faqs: Faq[]) {
       continue;
     }
     // Elementor icon lists render as <ul>, handled above. Anything else is a wrapper.
-    walk(el, out, faqs);
+    walk(el, out, faqs, opts);
   }
   flush();
 }
@@ -310,8 +454,33 @@ function tabsToSteps(
   });
 }
 
+/** <ol><li><h3>Title</h3>…</li></ol> → steps; null unless EVERY item opens with a heading. */
+function headedListToSteps(
+  el: HTMLElement
+): { title: string; body: ContentBlock[] }[] | null {
+  const items = el.querySelectorAll(":scope > li");
+  if (!items.length) return null;
+  const steps: { title: string; body: ContentBlock[] }[] = [];
+  for (const li of items) {
+    const first = li.childNodes.find(
+      (n) => n.nodeType === NodeType.ELEMENT_NODE || collapse(n.text)
+    );
+    const tag =
+      first?.nodeType === NodeType.ELEMENT_NODE
+        ? ((first as HTMLElement).rawTagName?.toLowerCase() ?? "")
+        : "";
+    if (!first || !(tag in HEADING)) return null;
+    const body: ContentBlock[] = [];
+    walk(li, body, []);
+    if (body[0]?.type === "heading") body.shift();
+    steps.push({ title: collapse(first.text), body: tidy(body) });
+  }
+  return steps;
+}
+
 function accordionToFaqs(el: HTMLElement): Faq[] {
-  const details = el.querySelectorAll("details");
+  const isDetails = el.rawTagName?.toLowerCase() === "details";
+  const details = isDetails ? [el] : el.querySelectorAll("details");
   if (details.length) {
     return details
       .map((d) => {
@@ -324,6 +493,43 @@ function accordionToFaqs(el: HTMLElement): Faq[] {
       })
       .filter((f) => f.question && f.answer.length);
   }
+
+  // Elementor nested accordion items (Elementor 3.15+)
+  const nested = el.querySelectorAll(".e-n-accordion-item");
+  if (nested.length) {
+    return nested
+      .map((item) => {
+        const titleEl = item.querySelector(
+          ".e-n-accordion-item-title, .e-n-accordion-item-title-text, summary"
+        );
+        const question = collapse(titleEl?.text ?? "");
+        titleEl?.remove();
+        const contentEl =
+          item.querySelector(
+            ".e-n-accordion-item-content, .e-con, .e-con-inner"
+          ) ?? item;
+        const answer: ContentBlock[] = [];
+        walk(contentEl, answer, []);
+        return { question, answer: tidy(answer) };
+      })
+      .filter((f) => f.question && f.answer.length);
+  }
+
+  // Yoast / Gutenberg FAQ blocks
+  const schemaFaqs = el.querySelectorAll(".schema-faq-section");
+  if (schemaFaqs.length) {
+    return schemaFaqs
+      .map((sec) => {
+        const qEl = sec.querySelector(".schema-faq-question");
+        const aEl = sec.querySelector(".schema-faq-answer");
+        const question = collapse(qEl?.text ?? "");
+        const answer: ContentBlock[] = [];
+        if (aEl) walk(aEl, answer, []);
+        return { question, answer: tidy(answer) };
+      })
+      .filter((f) => f.question && f.answer.length);
+  }
+
   const titles = el.querySelectorAll(
     ".elementor-tab-title, .elementor-toggle-title"
   );
@@ -339,21 +545,67 @@ function accordionToFaqs(el: HTMLElement): Faq[] {
 
 /* ── inline conversion ───────────────────────────────────────────── */
 
-function inlines(el: HTMLElement): Inline[] {
-  const out: Inline[] = [];
-  for (const child of el.childNodes) out.push(...inlineNode(child));
-  return trimInlines(mergeText(out));
+/**
+ * The text nodes that open and close each line of a paragraph (lines are
+ * split by <br>). A dash there joins nothing, so it is dropped rather than
+ * turned into a comma; see normalizeEmDashFragment().
+ */
+interface TextEdges {
+  starts: Set<Node>;
+  ends: Set<Node>;
 }
 
-function inlineNode(node: Node): Inline[] {
+function inlines(el: HTMLElement): Inline[] {
+  return inlineRun(el.childNodes);
+}
+
+/** One paragraph's worth of nodes (a block's children, or a loose run) → inlines. */
+function inlineRun(nodes: Node[]): Inline[] {
+  const edges = textEdges(nodes);
+  return trimInlines(
+    mergeText(nodes.flatMap((node) => inlineNode(node, edges)))
+  );
+}
+
+function textEdges(nodes: Node[]): TextEdges {
+  const starts = new Set<Node>();
+  const ends = new Set<Node>();
+  let last: Node | null = null; // last text node on the current line
+  const visit = (n: Node) => {
+    if (n.nodeType === NodeType.TEXT_NODE) {
+      if (!n.text.trim()) return;
+      if (!last) starts.add(n);
+      last = n;
+      return;
+    }
+    if (n.nodeType !== NodeType.ELEMENT_NODE) return;
+    const tag = (n as HTMLElement).rawTagName?.toLowerCase();
+    if (tag === "br") {
+      if (last) ends.add(last);
+      last = null;
+    } else if (tag !== "button") {
+      n.childNodes.forEach(visit);
+    }
+  };
+  nodes.forEach(visit);
+  if (last) ends.add(last);
+  return { starts, ends };
+}
+
+function inlineNode(node: Node, edges: TextEdges): Inline[] {
   if (node.nodeType === NodeType.TEXT_NODE) {
-    const text = normalizeEmDash(node.text.replace(/\s+/g, " "));
+    let text = node.text.replace(/\s+/g, " ");
+    // A dash that opens or closes a line joins nothing: drop it.
+    if (edges.starts.has(node)) text = text.replace(LEADING_EM_DASH, "");
+    if (edges.ends.has(node)) text = text.replace(TRAILING_EM_DASH, "");
+    text = normalizeEmDashFragment(text);
     return text ? [{ type: "text", text }] : [];
   }
   if (node.nodeType !== NodeType.ELEMENT_NODE) return [];
   const el = node as HTMLElement;
   const tag = el.rawTagName?.toLowerCase() ?? "";
-  const children = () => mergeText(el.childNodes.flatMap(inlineNode));
+  const children = () =>
+    mergeText(el.childNodes.flatMap((child) => inlineNode(child, edges)));
   switch (tag) {
     case "br":
       return [{ type: "break" }];
@@ -473,16 +725,20 @@ function collapse(s: string): string {
  * case without ever being wrong enough to garble meaning; it's applied
  * here (after HTML has already been reduced to plain text) rather than
  * with a blind regex over raw HTML, so it can never touch a tag,
- * attribute, href or image URL. See htmlToText() and inlineNode() below
- * for the only two call sites: every WP title, Yoast field and body
- * paragraph passes through one of them.
+ * attribute, href or image URL. Whole strings (every WP title, Yoast
+ * field, excerpt) go through normalizeEmDash() via htmlToText(); body
+ * paragraphs go through normalizeEmDashFragment(), one text node at a
+ * time, via inlineNode().
  *
  * Built from its char code rather than the literal glyph so this file
  * itself doesn't trip the sitewide em-dash guard (scripts/checks/em-dash.mjs).
  */
 const EM_DASH = String.fromCharCode(8212);
 const EM_DASH_RUN = new RegExp(`\\s*${EM_DASH}\\s*`, "g");
+const LEADING_EM_DASH = new RegExp(`^\\s*${EM_DASH}\\s*`);
+const TRAILING_EM_DASH = new RegExp(`\\s*${EM_DASH}\\s*$`);
 
+/** The em-dash rule for a complete string: a title, a Yoast field, an excerpt. */
 export function normalizeEmDash(text: string): string {
   if (!text.includes(EM_DASH)) return text;
   return text
@@ -490,6 +746,23 @@ export function normalizeEmDash(text: string): string {
     .replace(/,\s*,/g, ",")
     .replace(/^,\s*|,\s*$/g, "")
     .trim();
+}
+
+/**
+ * The same rule for one text node inside a paragraph: a fragment of a
+ * sentence that sits between inline elements (<strong>, <a>, <em>...).
+ * Its edges are left as written. The space before a link or after bold
+ * text belongs to the sentence, and a dash at a fragment's edge sits
+ * between it and the neighbouring element, so that comma stays too.
+ * (Trimming fragments like whole strings glued words together: bold
+ * "My Digital Savvy" followed by " [em dash] Indore's" rendered as
+ * "My Digital SavvyIndore's".) Only a dash at the very start or end of a
+ * line (the block's edges, or either side of a <br>) is dropped, in
+ * inlineNode(), exactly as the whole-string rule drops one.
+ */
+function normalizeEmDashFragment(text: string): string {
+  if (!text.includes(EM_DASH)) return text;
+  return text.replace(EM_DASH_RUN, ", ").replace(/,\s*,/g, ",");
 }
 
 /** Drop empty blocks and exact consecutive duplicates (Elementor repeats mobile/desktop copies). */

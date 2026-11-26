@@ -30,7 +30,12 @@ export const LEGACY_PAGE_KINDS: Record<
     kind: "service",
     catalogueSlug: "social-media-marketing",
   },
-  "social-media-optimization-company-in-nagpur": { kind: "service" },
+  // SMO = organic profile, content and engagement work: the catalogue's
+  // Social Media Management. Social Media Marketing (paid) is the page above.
+  "social-media-optimization-company-in-nagpur": {
+    kind: "service",
+    catalogueSlug: "social-media-management",
+  },
   "website-development-company-in-nagpur": {
     kind: "service",
     catalogueSlug: "website-development",

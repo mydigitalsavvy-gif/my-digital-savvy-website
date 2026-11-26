@@ -26,9 +26,16 @@ export async function resolveStructured(
       return { type: "not-found" };
     return res;
   }
-  const elsewhere = (await entriesOfKind(kind)).find(
-    (e) => e.slug === slug.toLowerCase()
-  );
+  // Same lookup the redirect map uses (app/api/redirect-map): the
+  // WordPress slug, or for services the catalogue slug, so the clean
+  // /services/video-editing/ URL reaches the page wherever it lives.
+  const wanted = slug.toLowerCase();
+  const candidates = await entriesOfKind(kind);
+  const elsewhere =
+    candidates.find((e) => e.slug === wanted) ??
+    (prefix === "services"
+      ? candidates.find((e) => e.catalogueSlug === wanted)
+      : undefined);
   return elsewhere
     ? { type: "redirect", to: elsewhere.path }
     : { type: "not-found" };

@@ -9,23 +9,27 @@ import type { HomeContent } from "@/types/home";
  * verification are marked CONFIRM and must be checked before launch.
  */
 export const homeContent: HomeContent = {
+  // Every primary item is a real page, never a homepage anchor. The CTA's
+  // "#contact" ending is what ConsultPopup intercepts to open the Book a
+  // Free Audit popup; a returning visitor who already converted lands on
+  // the Contact page's enquiry section (id="contact") instead.
   nav: {
-    homeHref: "/#top",
+    homeHref: "/",
     links: {
-      home: { label: "Home", href: "/#top" },
-      services: { label: "Services", href: "/#services" },
-      about: { label: "About Us", href: "/#about" },
+      home: { label: "Home", href: "/" },
+      services: { label: "Services", href: "/services/" },
+      about: { label: "About Us", href: "/about/" },
       blog: { label: "Blog", href: "/blog/" },
       careers: { label: "Careers", href: "/careers/" },
-      contact: { label: "Contact Us", href: "/#contact" },
+      contact: { label: "Contact Us", href: "/contact/" },
     },
-    cta: { label: "Book a free audit", href: "/#contact" },
-    megaLabel: "Nine services, one team",
+    cta: { label: "Book a free audit", href: "/contact/#contact" },
+    megaLabel: "Our services",
     megaTitle: "What we do",
   },
 
   hero: {
-    eyebrow: "Digital marketing agency · Nagpur, Maharashtra",
+    eyebrow: "Digital Marketing Agency in Nagpur",
     headlineLead: "Marketing that pays for itself in",
     rotorWords: [
       { word: "hospitality", color: "#43FF4C" },
@@ -35,10 +39,11 @@ export const homeContent: HomeContent = {
       { word: "real estate", color: "#43FF4C" },
     ],
     rotorInitialLabel: "Show hospitality work: click to filter",
+    // Supplied copy. Its original em dash is a colon here (sitewide
+    // no-em-dash rule, pnpm check:em-dash).
     sub: [
-      "We get you found on Google, run the ads that bring people in, keep your socials active, design the creative and build the website it all lands on, for hotels, coaching academies, jewellers and builders across Maharashtra. ",
-      { b: "One team, one thread" },
-      ", no handoffs.",
+      "We help businesses grow with result-driven digital marketing strategies that deliver real results. From SEO and Google Ads to social media management, creative branding and website development, we bring everything under one roof. ",
+      { b: "One Team. One Strategy. One Goal: Your Business Growth." },
     ],
     primaryCta: { label: "Get your free audit", href: "#contact" },
     secondaryCta: { label: "See what we do", href: "#services" },
@@ -71,15 +76,15 @@ export const homeContent: HomeContent = {
         suffix: "",
         label: "Average Google rating",
       },
-      // CONFIRM: 98% satisfaction is flagged in the reference for verification.
-      { countTo: 98, suffix: "%", label: "Client satisfaction" },
+      // The unverified "98% Client satisfaction" metric was removed on
+      // request (it was flagged CONFIRM in the reference). Do not re-add
+      // it, or any replacement figure, without a verifiable source.
     ],
   },
 
   services: {
     heading: "Digital Marketing Services for Your Business",
-    label: "Nine services, one focused team",
-    menuHref: "/#services",
+    menuHref: "/services/",
     // Order = the services section's solar system, by position (01 Sun,
     // 02 Mercury … 09 Neptune), matched to the portfolio site's planets:
     // Mercury SMO, Venus SMM, Earth SEO, Mars Google Ads, Jupiter graphic
@@ -91,6 +96,7 @@ export const homeContent: HomeContent = {
         slug: "local-seo-gmb-optimization",
         number: "01",
         name: "Local SEO & GMB Optimization",
+        pageHref: "/local-seo-services-in-nagpur/",
         menuDescription: "Show up first for customers searching in your city.",
         menuColor: "dot",
         color: "dot",
@@ -105,7 +111,7 @@ export const homeContent: HomeContent = {
         ],
         outcome: "Customers in your own city finding you before a competitor.",
         cta: { label: "Audit my listings →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             {
@@ -120,6 +126,7 @@ export const homeContent: HomeContent = {
         slug: "social-media-management",
         number: "02",
         name: "Social Media Management",
+        pageHref: "/social-media-optimization-company-in-nagpur/",
         menuDescription:
           "Consistent posting and content calendars, handled for you.",
         menuColor: "green",
@@ -136,7 +143,7 @@ export const homeContent: HomeContent = {
         outcome:
           "A brand that stays active and relevant without it falling on you.",
         cta: { label: "Audit my socials →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "rect", x: 12, y: 22, width: 96, height: 76, rx: 4 },
@@ -178,6 +185,7 @@ export const homeContent: HomeContent = {
         slug: "social-media-marketing",
         number: "03",
         name: "Social Media Marketing",
+        pageHref: "/social-media-marketing-company-in-nagpur/",
         menuDescription:
           "Paid and organic campaigns across Instagram and Facebook.",
         menuColor: "blue",
@@ -194,7 +202,7 @@ export const homeContent: HomeContent = {
         outcome:
           "A steadily growing audience that actually converts, not just follows.",
         cta: { label: "Audit my social ads →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "rect", x: 30, y: 16, width: 60, height: 88, rx: 8 },
@@ -210,6 +218,7 @@ export const homeContent: HomeContent = {
         slug: "search-engine-optimization",
         number: "04",
         name: "Search Engine Optimization",
+        pageHref: "/seo-agency-in-nagpur/",
         menuDescription: "On-page SEO, technical fixes and content strategy.",
         menuColor: "magenta",
         color: "blue",
@@ -225,7 +234,7 @@ export const homeContent: HomeContent = {
         outcome:
           "Higher rankings that put you ahead of competitors chasing the same keywords.",
         cta: { label: "Audit my SEO →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "circle", cx: 50, cy: 50, r: 30 },
@@ -242,6 +251,7 @@ export const homeContent: HomeContent = {
         slug: "search-engine-marketing",
         number: "05",
         name: "Search Engine Marketing",
+        pageHref: "/best-sem-services-in-nagpur/",
         menuDescription: "Google Ads in front of people already searching.",
         menuColor: "dot",
         color: "magenta",
@@ -257,7 +267,7 @@ export const homeContent: HomeContent = {
         outcome:
           "Qualified traffic from people already searching for what you offer.",
         cta: { label: "Audit my ad spend →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "rect", x: 10, y: 18, width: 100, height: 64, rx: 4 },
@@ -272,6 +282,7 @@ export const homeContent: HomeContent = {
         slug: "graphic-designing",
         number: "06",
         name: "Graphic Designing",
+        pageHref: "/graphic-design-agency-in-nagpur/",
         menuDescription: "On-brand creative for every channel.",
         menuColor: "green",
         color: "dot",
@@ -287,7 +298,7 @@ export const homeContent: HomeContent = {
         outcome:
           "Consistent, sharp visuals across every channel your audience sees you on.",
         cta: { label: "Audit my creative →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "path", d: "M24 96 L16 104 L30 104 Z" },
@@ -310,6 +321,7 @@ export const homeContent: HomeContent = {
         slug: "website-development",
         number: "07",
         name: "Website Development",
+        pageHref: "/website-development-company-in-nagpur/",
         menuDescription: "Fast, mobile-first sites tracked from day one.",
         menuColor: "blue",
         color: "blue",
@@ -325,7 +337,7 @@ export const homeContent: HomeContent = {
         outcome:
           "A site that turns ad spend into measurable enquiries, not just visits.",
         cta: { label: "Audit my website →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "rect", x: 8, y: 18, width: 104, height: 84, rx: 4 },
@@ -346,6 +358,7 @@ export const homeContent: HomeContent = {
         slug: "video-editing",
         number: "08",
         name: "Video Editing",
+        pageHref: "/video-editing-company-in-nagpur/",
         menuDescription: "Reels and long-form video, edited to hold attention.",
         menuColor: "magenta",
         color: "green",
@@ -361,7 +374,7 @@ export const homeContent: HomeContent = {
         outcome:
           "Content that holds attention long enough to actually be remembered.",
         cta: { label: "Audit my video content →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "rect", x: 10, y: 28, width: 100, height: 64, rx: 4 },
@@ -379,6 +392,7 @@ export const homeContent: HomeContent = {
         slug: "youtube-management",
         number: "09",
         name: "YouTube Management",
+        pageHref: "/youtube-seo-services-in-nagpur/",
         menuDescription: "End-to-end channel growth and management.",
         menuColor: "dot",
         color: "magenta",
@@ -394,7 +408,7 @@ export const homeContent: HomeContent = {
         outcome:
           "A channel that keeps growing instead of stalling after a few uploads.",
         cta: { label: "Audit my channel →", href: "#audit" },
-        caseLink: { label: "See how we work →", href: "#process" },
+        caseLink: { label: "Explore this service →", href: "/services/" },
         icon: {
           shapes: [
             { type: "rect", x: 8, y: 28, width: 104, height: 64, rx: 12 },
@@ -530,30 +544,55 @@ export const homeContent: HomeContent = {
     cta: { label: "Ask us for a walkthrough →", href: "#contact" },
   },
 
+  // Facts here are the ones already published on the site (offices,
+  // regions, industries, the free audit, the team photo). The unverified
+  // 98% satisfaction pull-stat was removed with the Results one.
   about: {
     heading: "Who we are",
     label: "The team",
-    lead: "My Digital Savvy is a digital marketing agency based in Nagpur, running SEO, paid ads, social media, creative and website development as one connected system, for hospitality brands, coaching academies, builders and retailers across Maharashtra, Madhya Pradesh and Telangana, from Nagpur to Indore, Raipur, Hyderabad and Jabalpur. One team handles the whole path from traffic to enquiry, so nothing gets lost in a hand-off between vendors.",
-    // CONFIRM: verify this figure before launch (flagged in the reference).
-    pullValue: "98",
-    pullSuffix: "%",
-    pullLabelLines: ["Client satisfaction", "across our engagements"],
+    lead: "My Digital Savvy is a digital marketing agency in Nagpur. We help businesses get found on Google, stay active on social media and run ads that bring in enquiries, and we design the creative, edit the videos and build the websites all of it depends on.",
+    approach:
+      "We don't sell one channel and hope it works. We start with a free audit of what's already in place, find where enquiries are being lost between the first search and the final call, and fix the weakest link first. Hotels, coaching academies, builders, jewellers and retailers work with us across Maharashtra, Madhya Pradesh and Telangana, from Nagpur to Indore, Raipur, Hyderabad and Jabalpur.",
     note: [
-      "We are a small, senior team. When you hire us, ",
+      "We are a small, senior team working from two Nagpur offices. When you hire us, ",
       { b: "you talk to the people doing the work" },
       ", not an account manager reading a report someone else wrote.",
     ],
-    // Only genuine, CMS-tagged team photos go here (WP media library,
-    // alt/title "my digital savvy team image") — never stock or invented
-    // portraits. Currently just the one; add more as they're uploaded.
+    links: [
+      { label: "More about us", href: "/about/" },
+      { label: "Explore our services", href: "/services/" },
+    ],
+    // Only genuine team photos go here, never stock or invented portraits.
+    // The four supplied photos, in the sequence (D -> A -> B -> C -> Repeat), stored
+    // unedited in public/images/team/. All are 4:3, the shape of the frame,
+    // so none is cropped. TeamSlider rotates them every 2.5 seconds.
     team: [
       {
-        url: "https://cms.mydigitalsavvy.com/wp-content/uploads/2025/05/WhatsApp-Image-2025-05-12-at-3.56.51-PM-scaled.jpeg",
-        alt: "The My Digital Savvy team",
-        width: 2560,
-        height: 1920,
+        url: "/images/team/team-4-celebration.png",
+        alt: "The My Digital Savvy team in traditional outfits at the office",
+        width: 1080,
+        height: 810,
+      },
+      {
+        url: "/images/team/team-1-office.png",
+        alt: "The My Digital Savvy team together in the office",
+        width: 1600,
+        height: 1200,
+      },
+      {
+        url: "/images/team/team-2-festive.png",
+        alt: "The My Digital Savvy team in festive ethnic wear, with marigold garlands behind them",
+        width: 1600,
+        height: 1200,
+      },
+      {
+        url: "/images/team/team-3-turf.png",
+        alt: "The My Digital Savvy team together on a sports turf in the evening",
+        width: 1024,
+        height: 768,
       },
     ],
+    teamCaption: "The My Digital Savvy team, Nagpur",
   },
 
   blog: {
@@ -613,56 +652,48 @@ export const homeContent: HomeContent = {
       textBefore: "",
       textAfter: " five-star reviews across two Google Business listings.",
     },
+    // Same five genuine reviews, wording unchanged. The quotation marks
+    // are drawn by the design now, so they're no longer part of the text.
+    // The scrolling reviewer-name strip (marqueeNames) was removed.
     voices: [
       {
         quote: [
-          '"I took social media marketing services and I got amazing response by the third month, all organic."',
+          "I took social media marketing services and I got amazing response by the third month, all organic.",
         ],
         name: "Vinisha Ahuja",
         source: "Google review",
       },
       {
         quote: [
-          "\"My Digital Savvy's web design team did an outstanding job on our website. The new design is ",
+          "My Digital Savvy's web design team did an outstanding job on our website. The new design is ",
           { em: "sleek, modern, and user-friendly." },
-          '"',
         ],
         name: "Shiv Naik",
         source: "Google review",
       },
       {
         quote: [
-          '"They helped us reach a wider audience with ',
+          "They helped us reach a wider audience with ",
           { em: "smart, well-executed campaigns." },
-          '"',
         ],
         name: "Piyush Lalwani",
         source: "Google review",
       },
       {
         quote: [
-          "\"I've worked with several digital marketing agencies, but My Digital Savvy stands out. Their social media efforts ",
+          "I've worked with several digital marketing agencies, but My Digital Savvy stands out. Their social media efforts ",
           { em: "doubled our follower count." },
-          '"',
         ],
         name: "Santosh Yadav",
         source: "Google review",
       },
       {
         quote: [
-          '"An exceptional partner in helping us navigate the digital marketing world: proactive, detail-oriented, and skilled."',
+          "An exceptional partner in helping us navigate the digital marketing world: proactive, detail-oriented, and skilled.",
         ],
         name: "Devanshi Khandelwal",
         source: "Google review",
       },
-    ],
-    marqueeNames: [
-      "Vinisha Ahuja ★★★★★",
-      "Harwinder Bhatia ★★★★★",
-      "Shiv Naik ★★★★★",
-      "Piyush Lalwani ★★★★★",
-      "Santosh Yadav ★★★★★",
-      "Devanshi Khandelwal ★★★★★",
     ],
   },
 
@@ -784,6 +815,8 @@ export const homeContent: HomeContent = {
       },
     ],
     tagline: "Digital marketing · Nagpur",
+    blurb:
+      "A digital marketing agency in Nagpur for SEO, Google Ads, social media, creative and websites, run by one team.",
   },
 
   popup: {

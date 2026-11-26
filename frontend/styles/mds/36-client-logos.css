@@ -1,0 +1,125 @@
+/* ── CLIENT LOGO MARQUEE ──────────────────────────────────────────────
+   The supplied client logos sliding right to left, directly after the
+   hero (components/sections/ClientLogoMarquee.tsx). Scoped to
+   .client-logos / .clm-*; nothing else on the page is touched.
+
+   Logos: every file is a 5000×5000 white canvas with the logo in the
+   middle. Each sits on a white card (#fff, the canvas colour, so card and
+   image meet invisibly). The image is drawn square at --d with
+   object-fit: contain, never stretched, and offset so the logo's measured
+   artwork box (content/client-logos.ts) is centred in the card's logo area
+   (80% × 40% of the card). Only blank canvas falls outside the card; no
+   part of a logo is cropped, recoloured or filtered.
+
+   Loop: two identical runs, each ending in one gap, so the track is
+   exactly twice one run. Translating it by -50% brings the second run to
+   precisely where the first began, so the loop has no jump and no empty
+   gap. One run is wider than any realistic viewport (15 cards ≥ 2,100px),
+   so the band is always full. CSS only, on the compositor. */
+
+.client-logos {
+  /* card width and gap per breakpoint; --clm-card-w is mirrored in
+     ClientLogoMarquee.tsx (CARD_W) for the images' `sizes` */
+  --clm-card-w: 216px;
+  --clm-gap: 20px;
+  /* one run ÷ ~44px per second: an unhurried, steady drift */
+  --clm-duration: 80s;
+  --clm-radius: 12px;
+  --clm-fade: clamp(32px, 7vw, 120px);
+  /* the hero's own bottom padding sits above and Results' section padding
+     below, so the band only needs a little room of its own */
+  padding: clamp(8px, 1.2vw, 16px) 0;
+}
+@media (min-width: 1600px) {
+  .client-logos { --clm-card-w: 240px; --clm-gap: 24px; --clm-duration: 82s; }
+}
+@media (max-width: 1100px) {
+  .client-logos { --clm-card-w: 192px; --clm-gap: 16px; --clm-duration: 78s; }
+}
+@media (max-width: 760px) {
+  .client-logos { --clm-card-w: 152px; --clm-gap: 12px; --clm-duration: 72s; --clm-radius: 10px; }
+}
+@media (max-width: 380px) {
+  .client-logos { --clm-card-w: 132px; --clm-gap: 10px; --clm-duration: 67s; }
+}
+
+.client-logos-label { margin-bottom: clamp(14px, 1.6vw, 20px); }
+
+/* Edge fades as overlays in the page colour (not a mask), so the keyboard
+   focus ring on the viewport stays visible. Isolated, so the fades'
+   z-index stays inside the marquee and never competes with the header. */
+.clm { position: relative; isolation: isolate; }
+.clm::before,
+.clm::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--clm-fade);
+  z-index: 1;
+  pointer-events: none;
+}
+.clm::before { left: 0; background: linear-gradient(to right, var(--paper), transparent); }
+.clm::after { right: 0; background: linear-gradient(to left, var(--paper), transparent); }
+
+.clm-viewport {
+  overflow: hidden;
+  /* room for the focus ring, drawn inside: the band is full-bleed */
+  padding-block: 6px;
+}
+.clm-viewport:focus-visible { outline-offset: -2px; }
+
+.clm-track {
+  display: flex;
+  width: max-content;
+  animation: clm-scroll var(--clm-duration) linear infinite;
+  will-change: transform;
+}
+.clm-viewport:hover .clm-track,
+.clm-viewport:focus-visible .clm-track { animation-play-state: paused; }
+@keyframes clm-scroll { to { transform: translate3d(-50%, 0, 0); } }
+
+.clm-set {
+  display: flex;
+  flex: none;
+  gap: var(--clm-gap);
+  padding-right: var(--clm-gap);
+  list-style: none;
+}
+.clm-card {
+  position: relative;
+  flex: none;
+  width: var(--clm-card-w);
+  height: calc(var(--clm-card-w) * 0.55);
+  border-radius: var(--clm-radius);
+  overflow: hidden;
+  background: #fff;
+}
+.clm-logo {
+  --d: calc(var(--clm-card-w) * 0.8 * var(--s));
+  position: absolute;
+  left: calc(50% - var(--cx) * var(--d));
+  top: calc(50% - var(--cy) * var(--d));
+  width: var(--d);
+  height: var(--d);
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Reduced motion: no movement at all (the sitewide rule in
+   18-reduced-motion.css already stops the animation). The copy run is
+   dropped and the row scrolls by hand instead, so every logo stays
+   reachable; the end padding keeps the first and last cards clear of the
+   fades. */
+@media (prefers-reduced-motion: reduce) {
+  .clm-viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+  .clm-track { animation: none; will-change: auto; }
+  .clm-set { padding-inline: var(--clm-fade); }
+  .clm-set[aria-hidden="true"] { display: none; }
+}

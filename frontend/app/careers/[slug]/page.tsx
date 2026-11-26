@@ -147,7 +147,7 @@ export default async function JobDetailPage(props: Props) {
             !job.qualifications ? (
               <p className="cy-job-pending">
                 Full role details for this position haven&apos;t been published yet. Reach out via
-                the <Link href="/#contact">Contact page</Link> if you have questions before
+                the <Link href="/contact/">Contact page</Link> if you have questions before
                 applying.
               </p>
             ) : null}

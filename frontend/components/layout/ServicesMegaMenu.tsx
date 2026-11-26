@@ -11,6 +11,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import NextLink from "next/link";
 import type { Link, Service } from "@/types/home";
 import { accentStyle } from "@/components/ui/accent";
 
@@ -19,7 +20,7 @@ type MegaState = {
   origin: { x: number; y: number } | null;
   openAt: (x: number, y: number) => void;
   close: (restoreFocus?: boolean) => void;
-  triggerRef: React.RefObject<HTMLAnchorElement | null>;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
 };
 
 const MegaContext = createContext<MegaState | null>(null);
@@ -39,7 +40,7 @@ function useMega() {
 export function MegaMenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
-  const triggerRef = useRef<HTMLAnchorElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const openAt = useCallback((x: number, y: number) => {
     setOrigin({ x, y });
@@ -60,18 +61,24 @@ export function MegaMenuProvider({ children }: { children: ReactNode }) {
   return <MegaContext.Provider value={value}>{children}</MegaContext.Provider>;
 }
 
-/** The "Services" link. Real href so it still works before hydration. */
-export function MegaTrigger({ link }: { link: Link }) {
+/**
+ * The chevron beside the "Services" link. The word itself navigates to
+ * /services/; this button opens the full-screen takeover, click-triggered
+ * like the reference (never on hover, a takeover this size firing from a
+ * mouse graze reads as accidental).
+ */
+export function MegaTrigger({ label }: { label: string }) {
   const { open, openAt, close, triggerRef } = useMega();
   return (
-    <a
+    <button
       ref={triggerRef}
-      href={link.href}
+      type="button"
+      className="nav-caret"
       id="megaTrigger"
       aria-expanded={open ? "true" : "false"}
       aria-controls="megaMenu"
+      aria-label={open ? `Close ${label} menu` : `Show all ${label}`}
       onClick={(e) => {
-        e.preventDefault();
         if (open) {
           close();
         } else {
@@ -80,8 +87,22 @@ export function MegaTrigger({ link }: { link: Link }) {
         }
       }}
     >
-      {link.label}
-    </a>
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M6 9l6 6 6-6"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
   );
 }
 
@@ -164,14 +185,23 @@ export function ServicesMegaMenu({
       </button>
       <div className="mega-inner">
         <div className="mega-head">
-          <span className="label">{label}</span>
-          <h2>{title}</h2>
+          <div>
+            <span className="label">{label}</span>
+            <h2>{title}</h2>
+          </div>
+          <NextLink
+            href={servicesHref}
+            className="mega-all"
+            onClick={() => close(false)}
+          >
+            View all services <span aria-hidden="true">→</span>
+          </NextLink>
         </div>
         <div className="mega-grid">
           {services.map((s) => (
-            <a
+            <NextLink
               key={s.slug}
-              href={servicesHref}
+              href={s.pageHref ?? servicesHref}
               className="mega-link"
               style={accentStyle(s.menuColor)}
               onClick={() => close(false)}
@@ -179,7 +209,7 @@ export function ServicesMegaMenu({
               <span className="mega-num">{s.number}</span>
               <span className="mega-title">{s.name}</span>
               <span className="mega-desc">{s.menuDescription}</span>
-            </a>
+            </NextLink>
           ))}
         </div>
         <a

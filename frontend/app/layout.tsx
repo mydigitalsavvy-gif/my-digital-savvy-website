@@ -63,9 +63,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           nav={content.nav}
           services={content.services.items}
           servicesHref={content.services.menuHref}
+          blogIndexPath={content.blog.cta.href}
         />
         {children}
-        <Footer footer={content.footer} />
+        <Footer
+          footer={content.footer}
+          contact={content.contact}
+          nav={content.nav}
+          services={content.services.items}
+          servicesHref={content.services.menuHref}
+        />
         <ConsultPopup popup={content.popup} />
         <PageEffects />
         <Analytics />

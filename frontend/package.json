@@ -13,6 +13,7 @@
     "lottie:build": "node scripts/lottie/build-lottie.mjs",
     "check:hero-accent": "node scripts/checks/hero-accent.mjs",
     "check:em-dash": "node scripts/checks/em-dash.mjs",
+    "test": "node --import tsx --test \"lib/**/*.test.ts\"",
     "migrate:build": "tsx scripts/migration/build-payloads.ts",
     "migrate:import": "tsx scripts/migration/import.ts"
   },

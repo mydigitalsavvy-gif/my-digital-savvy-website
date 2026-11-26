@@ -41,7 +41,25 @@ export type ContentBlock =
   | { type: "steps"; items: { title: string; body: ContentBlock[] }[] }
   /** Feature cards (Elementor image-box / icon-box widgets). */
   | { type: "cards"; items: CardItem[] }
-  | { type: "quote"; content: Inline[] };
+  | { type: "quote"; content: Inline[] }
+  /**
+   * An image and the text it illustrates, which the author laid out side by
+   * side (an Elementor row: one column holding the image, optionally under
+   * a heading, the other holding the text). Blog articles only (see
+   * htmlToBlocks' `editorial` option); elsewhere rows flatten as before.
+   */
+  | {
+      type: "media";
+      /** Headings that sat above the image in its column. */
+      lead: ContentBlock[];
+      image: ImageAsset;
+      caption: Inline[] | null;
+      /** Which side the image was on: "start" = left, "end" = right. */
+      imageSide: "start" | "end";
+      content: ContentBlock[];
+    }
+  /** A table (blog articles only; elsewhere tables flatten to paragraphs). */
+  | { type: "table"; head: Inline[][] | null; rows: Inline[][][] };
 
 export interface CardItem {
   title: string;
@@ -152,7 +170,13 @@ export interface ServicePageModel {
   heroImage: ImageAsset | null;
   shortDescription: string | null;
   benefits: { title: string; body: string; image?: ImageAsset | null }[];
-  process: { title: string; body: ContentBlock[] }[];
+  /** `when` (timing tag) and `you` (client's part) are structured-only extras. */
+  process: {
+    title: string;
+    body: ContentBlock[];
+    when?: string;
+    you?: string;
+  }[];
   body: ContentBlock[];
   faqs: Faq[];
   relatedCaseStudies: CaseStudySummary[];
@@ -162,6 +186,38 @@ export interface ServicePageModel {
   seo: SeoModel | null;
   /** "structured" = service CPT fields, "legacy" = parsed from the existing Elementor page. */
   source: "structured" | "legacy";
+  /** Structured only: "The business challenge" paragraphs. Empty = not set in WordPress. */
+  challenge: string[];
+  /** Structured only: "Who it's for" cards. Empty = not set in WordPress. */
+  audience: { title: string; body: string }[];
+  /** Structured only: related services (catalogue slug + reason) in display order. Empty = not set in WordPress. */
+  relatedServices: { slug: string; reason: string | null }[];
+  /** Structured only: the H1 service-name line when it differs from the post title. */
+  displayTitle: string | null;
+  /** Structured only: heading of the "Read the full overview" panel. */
+  overviewHeading: string | null;
+  /*
+   * Structured-only landing fields below. null / [] = not set in
+   * WordPress, so the reviewed repository copy fills that part.
+   */
+  challengeHeading: string | null;
+  challengeSigns: string[];
+  /** "How it works". */
+  approach: {
+    heading: string | null;
+    intro: string | null;
+    pillars: { title: string; body: string }[];
+  } | null;
+  processMeta: {
+    heading: string | null;
+    intro: string | null;
+    /** sequence | cycle | sprint | pipeline */
+    shape: string | null;
+    note: string | null;
+  };
+  tools: { name: string; image: ImageAsset | null }[];
+  /** Closing call to action text (the button is `cta`). */
+  ctaContent: { heading: string | null; body: string | null };
 }
 
 export interface LocationPageModel {
@@ -201,6 +257,12 @@ export interface PostSummary {
   path: string;
   title: string;
   excerpt: string;
+  /**
+   * The post's own meta description (Yoast), written by the site owner as
+   * its summary. Blog cards prefer it to the WordPress auto-excerpt, which
+   * is cut at a word count mid-sentence. Null when the post has none.
+   */
+  description?: string | null;
   date: string;
   modified: string | null;
   image: ImageAsset | null;
@@ -212,6 +274,7 @@ export interface PostModel extends PostSummary {
   author: string | null;
   tags: TermRef[];
   body: ContentBlock[];
+  faqs: Faq[];
   seo: SeoModel | null;
 }
 

@@ -80,7 +80,8 @@ section { padding-top: clamp(64px, 7vw, 108px); }
   height: calc(100% + var(--rotor-feather));
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--rotor-feather));
   mask-image: linear-gradient(to bottom, transparent, #000 var(--rotor-feather));
-  transition: height 4s cubic-bezier(0.37, 0, 0.63, 1);
+  /* = FILL_MS in HeroRotor.tsx (3s since the rotor was sped up) */
+  transition: height 3s cubic-bezier(0.37, 0, 0.63, 1);
 }
 /* reduced motion pins the fill at exactly 100%, where the band would
    fade the tops of the letters */
@@ -138,10 +139,10 @@ section { padding-top: clamp(64px, 7vw, 108px); }
     animation: hero-visual-in 0.9s var(--reveal-ease) 0.2s both;
   }
   .hero-visual .lottie { --lot-acc: var(--hero-accent); }
-  /* recolour in step with the rotor word's 5s colour fill */
+  /* recolour in step with the rotor word's colour fill (FILL_MS, 3s) */
   .hero-visual .lottie .accf path,
   .hero-visual .lottie .accs path {
-    transition-duration: 5s;
+    transition-duration: 3s;
     transition-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
   }
 }
@@ -532,13 +533,53 @@ header.is-scrolled {
 html { scroll-padding-top: var(--header-h); }
 
 /* The services and growth pinned stages are position:sticky; top:0 too,
-   for their own full-height takeover — without this they'd stick right
-   under the now-sticky header instead of behind it, cropping their top
-   ~80px behind the bar for as long as they're pinned. One z-index above
-   header (51) and an explicit background (matching what body's --paper
-   already shows through them) makes each stage fully cover the header
-   for the length of its own pin, with no seam, instead of the reverse. */
-.wd-stage, .growth-stage {
+   for their own full-height takeover, with an explicit background
+   (matching what body's --paper already shows through them).
+
+   The services stage sits one layer UNDER the header (49 vs 50) and
+   starts its content below the bar (padding-top: --header-h), so the
+   header stays fully visible for the whole pinned sequence. It used to
+   sit one layer above (51) and cover the header while pinned, which
+   also meant its top and bottom edges swept across the bar on the way
+   in and out, cutting the logo in half mid-scroll. 49 still keeps the
+   stage above ordinary positioned content further down the page. Its
+   progress bar moves down with the content, and the desktop solar-system
+   index starts below the bar too, so its focused planet stays centred
+   on the panels. (.growth-stage is not rendered at the moment and keeps
+   the old takeover.) */
+.wd-stage {
+  z-index: 49;
+  background: var(--paper);
+}
+/* only while pinned; reduced motion unpins the stage into normal flow */
+@media (prefers-reduced-motion: no-preference) {
+  .wd-stage {
+    box-sizing: border-box;
+    padding-top: var(--header-h);
+  }
+  .wd-stage .wd-progress { top: var(--header-h); }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .wd-stage .ss-nav.wd-rail { top: var(--header-h); }
+}
+/* Short phones (e.g. 320x568): the planet band's 140px floor plus the
+   header left no room for the longer service panels, which were cut off
+   at the bottom (17-28px even before the header offset). The band gives
+   way first, so the service copy always fits. */
+@media (max-width: 860px) and (max-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .wd-stage .ss-nav.wd-rail { min-height: 0; }
+}
+/* Very short screens (phones held sideways, small laptop windows): a
+   panel is ~370px tall, so with the header kept visible it can't fit at
+   full size. The icon, the "How" line and the outcome line step aside
+   (about 115px); title, description, deliverables and both actions stay,
+   and every panel still links to the full service page. */
+@media (max-height: 500px) and (prefers-reduced-motion: no-preference) {
+  .wd-stage .wd-mark,
+  .wd-stage .wd-how,
+  .wd-stage .wd-outcome { display: none; }
+}
+.growth-stage {
   z-index: 51;
   background: var(--paper);
 }
@@ -581,11 +622,26 @@ a.btn.nav-cta { font-weight: 700; }
    with the logo in its middle third: about 1.6x larger in the header,
    2x on phones and 4x in the footer than before. Desktop scales with
    the width so the logo always clears the centred nav. */
-.site-logo-canvas { height: clamp(36px, 4.1vw, 58px); }
+.site-logo-canvas { --logo-h: clamp(36px, 4.1vw, 58px); }
 @media (max-width: 860px) {
-  .site-logo-canvas { height: clamp(34px, 10.5vw, 44px); }
+  .site-logo-canvas { --logo-h: clamp(34px, 10.5vw, 44px); }
 }
-.footer-logo-canvas { height: 40px; }
+.footer-logo-canvas { --logo-h: 40px; }
+/* --logo-h is the logo's box (unchanged heights, box 4.4125 x as wide).
+   The current animation (MDS_Logo_Ba.mp4, see logo-key.ts) breaks the
+   wordmark onto two lines mid-loop, reaching lower than the settled logo,
+   so the canvas (and its static stand-in) is drawn larger than the box and
+   overflows it to the right and below; the negative margins keep the box,
+   and so the header, the footer and the click area, exactly as they were,
+   and the overflow never takes clicks. The settled logo sits in the box
+   where the previous one did: same left edge, height and vertical place. */
+.site-logo-canvas,
+.footer-logo-canvas {
+  height: calc(var(--logo-h) * 1.37645);
+  width: auto;
+  margin: 0 calc(var(--logo-h) * -0.24122) calc(var(--logo-h) * -0.37645) 0;
+  pointer-events: none;
+}
 
 /* ── MOBILE DRAWER ────────────────────────────────────────────────────
    Its own close button, fixed where the burger sits at the top of the
@@ -631,14 +687,16 @@ a.btn.nav-cta { font-weight: 700; }
 .mobile-nav-toggle { font-weight: 800; }
 .mobile-nav-panel a { font-weight: 600; }
 
-/* ── ABOUT: TEAM SLIDER ────────────────────────────────────────────────
+/* ── ABOUT: TEAM PHOTOS ────────────────────────────────────────────────
    A new row below the lead/pull/note grid (grid-column: 1/-1), so the
    established lead/pull "controlled imperfection" alignment above it is
-   untouched. Manual only, no autoplay: with one photo today there is
-   nothing to rotate, and TeamSlider.tsx skips rendering the controls
-   entirely when there's only one image, rather than showing buttons that
-   do nothing. The slide transition is already killed by the sitewide
-   reduced-motion rule, so no extra handling is needed here for that. */
+   untouched. One photo renders as a plain captioned figure (.team-photo,
+   34-home-updates.css). Several rotate every 4.5 s with a crossfade
+   (TeamSlider.tsx): same 560px frame and hairline border, caption below,
+   with a pause/play button and dots beside the caption. No arrows over
+   the photo, so nobody at the edge of a group shot is covered.
+   Reduced motion: the sitewide rule makes the fade instant, and the
+   component starts paused. */
 .about-team {
   grid-column: 1 / -1;
   margin-top: clamp(8px, 1.5vw, 16px);
@@ -647,44 +705,66 @@ a.btn.nav-cta { font-weight: 700; }
   position: relative;
   max-width: 560px;
 }
-.team-slider:focus-visible {
-  outline: 2px solid var(--dot);
-  outline-offset: 4px;
-}
 .team-slider-viewport {
   overflow: hidden;
   border: 1px solid var(--rule);
 }
-.team-slider-track {
-  display: flex;
-  transition: transform 0.4s var(--ease-out);
+/* All photos share one grid cell, so the frame keeps a fixed 4:3 shape
+   (the photos' own shape) before and after they load: no layout shift. */
+.team-slider-stack {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  background: var(--paper-hi);
 }
 .team-slider-slide {
-  flex: 0 0 100%;
-  min-width: 0;
+  grid-area: 1 / 1;
+  position: relative;
+  opacity: 0;
 }
-.team-slider-slide img { display: block; }
-.team-slider-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px; height: 44px;
+/* The outgoing photo stays solid underneath while the new one fades in on
+   top, so the crossfade never dips toward the dark page colour. */
+.team-slider-slide.is-prev { opacity: 1; z-index: 1; }
+.team-slider-slide.is-active {
+  opacity: 1;
+  z-index: 2;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* 4:3 photos in a 4:3 frame fill it exactly. If a future photo has another
+   shape, cover keeps the frame full and biases towards the upper middle,
+   where faces sit in group shots. */
+.team-slider-slide img {
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.team-slider-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+.team-slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.team-slider-toggle {
+  width: 32px; height: 32px;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(8, 8, 8, 0.72);
+  background: transparent;
   color: var(--ink);
   border: 1px solid var(--rule);
   border-radius: 50%;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
-.team-slider-nav:hover { background: var(--ink); color: #000; border-color: var(--ink); }
-.team-slider-prev { left: 12px; }
-.team-slider-next { right: 12px; }
+.team-slider-toggle:hover { background: var(--ink); color: #000; border-color: var(--ink); }
+.team-slider-toggle:focus-visible { outline: 2px solid var(--dot); outline-offset: 2px; }
 .team-slider-dots {
   display: flex;
-  justify-content: center;
   gap: 4px;
-  margin-top: 14px;
 }
 .team-slider-dots button {
   width: 24px; height: 24px;
