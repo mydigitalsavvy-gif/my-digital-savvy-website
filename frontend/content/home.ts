@@ -68,7 +68,7 @@ export const homeContent: HomeContent = {
     label: "Every number below is publicly verifiable",
     facts: [
       { countTo: 185, suffix: "+", label: "Clients served" },
-      { countTo: 8, suffix: "+", label: "Years of experience" },
+      { countTo: 6, suffix: "+", label: "Years of experience" },
       { countTo: 320, suffix: "+", label: "Five-star reviews" },
       {
         countTo: null,
