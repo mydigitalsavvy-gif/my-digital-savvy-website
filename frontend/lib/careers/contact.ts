@@ -8,7 +8,7 @@
  */
 
 export const CAREERS_CONTACT = {
-  email: "hr@mydigitalsavvy.com",
+  email: "mydigitalsavvyhr1@gmail.com",
   /** Local 10-digit number, as supplied. */
   phoneLocal: "7378842121",
   /** E.164 with India's country code, for tel:/wa.me links. */

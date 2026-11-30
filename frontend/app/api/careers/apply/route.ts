@@ -117,8 +117,8 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         message:
-          "We're not accepting applications online just yet. Please email your application to hr@mydigitalsavvy.com instead.",
-        contactEmail: "hr@mydigitalsavvy.com",
+          "We're not accepting applications online just yet. Please email your application to mydigitalsavvyhr1@gmail.com instead.",
+        contactEmail: "mydigitalsavvyhr1@gmail.com",
       },
       { status: 503 }
     );

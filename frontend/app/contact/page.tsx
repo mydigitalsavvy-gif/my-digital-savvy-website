@@ -14,7 +14,7 @@ import { EnquiryForm } from "@/components/contact/EnquiryForm";
 import { Lines } from "@/components/ui/rich-text";
 
 const DESCRIPTION =
-  "Contact My Digital Savvy in Nagpur: WhatsApp or call +91 81491 05083, email hello@mydigitalsavvy.com, or visit our Ganeshpeth and Sadar offices.";
+  "Contact My Digital Savvy in Nagpur: WhatsApp or call +91 81491 05083, email contact@mydigitalsavvy.com, or visit our Ganeshpeth and Sadar offices.";
 
 export const metadata: Metadata = {
   title: "Contact Us",

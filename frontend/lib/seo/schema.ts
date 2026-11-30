@@ -13,7 +13,7 @@ export const ORGANIZATION_FACTS = {
   url: "https://mydigitalsavvy.com",
   telephone: "+91-8149105083",
   whatsapp: "918149105083",
-  email: "hello@mydigitalsavvy.com",
+  email: "contact@mydigitalsavvy.com",
   foundingDate: "2018",
   addresses: [
     {

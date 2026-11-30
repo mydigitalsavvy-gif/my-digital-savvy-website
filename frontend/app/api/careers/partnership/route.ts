@@ -90,8 +90,8 @@ export async function POST(request: NextRequest) {
       {
         ok: false,
         message:
-          "We're not able to accept partnership enquiries online just yet. Please email hr@mydigitalsavvy.com instead.",
-        contactEmail: "hr@mydigitalsavvy.com",
+          "We're not able to accept partnership enquiries online just yet. Please email mydigitalsavvyhr1@gmail.com instead.",
+        contactEmail: "mydigitalsavvyhr1@gmail.com",
       },
       { status: 503 }
     );

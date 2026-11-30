@@ -777,7 +777,7 @@ export const homeContent: HomeContent = {
   contact: {
     label: "Next step",
     headingLines: ["Tell us what's", "not working"],
-    email: "hello@mydigitalsavvy.com",
+    email: "contact@mydigitalsavvy.com",
     whatsappDisplay: "+91 81491 05083",
     whatsappNumber: "918149105083",
     googleBusinessUrl: "https://share.google/73uP2r05nzh95skPk",
