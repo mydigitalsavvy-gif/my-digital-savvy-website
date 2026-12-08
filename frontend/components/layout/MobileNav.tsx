@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
-import { usePathname } from "next/navigation";
 import type { Link, NavContent, Service } from "@/types/home";
 import {
   NAV_DRAWER_MAX_WIDTH,
   useActiveHref,
+  useNavPathname,
   type NavMatch,
 } from "./nav-active";
 
@@ -36,9 +36,8 @@ export function MobileNav({
   const burgerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const isActive = useActiveHref(match);
-  const pathname = usePathname();
-  const isExact = (href: string) =>
-    (pathname.endsWith("/") ? pathname : `${pathname}/`) === href;
+  const pathname = useNavPathname();
+  const isExact = (href: string) => pathname === href;
 
   const close = useCallback(() => {
     setOpen(false);
