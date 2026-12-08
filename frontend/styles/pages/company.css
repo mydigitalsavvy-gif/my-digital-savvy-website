@@ -153,6 +153,13 @@
 .co-ways a:hover {
   color: var(--dot);
 }
+/* four narrow columns: keep the email address on one line */
+@media (min-width: 1001px) and (max-width: 1360px) {
+  .co-ways a[href^="mailto:"] {
+    font-size: min(1.44vw, 19px);
+    letter-spacing: -0.02em;
+  }
+}
 .co-ways p {
   margin-top: 8px;
   font-size: 13.5px;
